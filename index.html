@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blue AI Box — Classroom AI Kit</title>
+  <title>Blue AI Box 3D — Interactive Hardware Lab</title>
   <style>
     :root {
-      --bg: #030711;
-      --surface: #091122;
-      --border: #1b2d52;
-      --blue: #2563eb;
+      --bg: #040812;
+      --glass: rgba(9, 17, 34, 0.82);
+      --border: rgba(56, 189, 248, 0.28);
       --cyan: #38bdf8;
+      --blue: #2563eb;
       --emerald: #10b981;
       --amber: #f59e0b;
       --rose: #ef4444;
@@ -26,26 +26,41 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% -10%, #0f275c 0%, var(--bg) 65%);
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 12px 14px;
-      gap: 10px;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
     }
 
-    /* Top Strip (Compact Single Row) */
-    .topbar {
+    #canvas3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Floating Top Command Bar */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      background: rgba(9, 17, 34, 0.95);
-      border: 1px solid #38bdf833;
+      gap: 8px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 9px 16px;
+      padding: 9px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
 
     .brand {
@@ -54,164 +69,143 @@
       gap: 10px;
     }
 
-    .logo-badge {
+    .chip {
       background: linear-gradient(135deg, #2563eb, #06b6d4);
       color: #fff;
       font-weight: 900;
-      font-size: 12px;
-      padding: 7px 10px;
-      border-radius: 8px;
+      font-size: 11px;
+      padding: 6px 9px;
+      border-radius: 7px;
       letter-spacing: 0.8px;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
     }
 
     .brand h1 {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 800;
     }
 
-    .brand span {
-      font-size: 0.72rem;
-      color: var(--muted);
+    .brand small {
       display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
     }
 
-    .mission-tabs {
+    .tabs {
       display: flex;
-      background: #040914;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      background: rgba(3, 7, 18, 0.8);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
       gap: 4px;
     }
 
-    .tab-btn {
+    .tab {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 13px;
-      border-radius: 7px;
-      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
     }
 
-    .tab-btn.active {
+    .tab.active {
       background: #1d4ed8;
       color: #fff;
-      box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
     }
 
-    .top-actions {
+    .actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn-demo {
       background: linear-gradient(135deg, #059669, #10b981);
       color: #02140d;
       border: none;
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       cursor: pointer;
     }
 
     .btn-reset {
-      background: #13203d;
+      background: rgba(15, 23, 42, 0.9);
       color: var(--text);
-      border: 1px solid #283c63;
-      padding: 7px 11px;
+      border: 1px solid #334155;
+      padding: 6px 10px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       cursor: pointer;
     }
 
-    /* 2-Column Split-Screen Cockpit */
-    .cockpit {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 760px) {
-      .cockpit { grid-template-columns: 1fr; }
-    }
-
-    /* LEFT CARD: 1. Show Examples to the Box */
-    .input-card {
-      background: var(--surface);
+    /* Floating Left Control Dock (Compact, Narrow-Window Safe) */
+    .hud-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      width: 310px;
+      max-width: calc(100vw - 28px);
+      z-index: 10;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .step-pill {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .input-toggle {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: #060c1a;
-      border: 1px solid #26385e;
-      padding: 4px 9px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .input-toggle:hover {
-      color: #fff;
-      border-color: var(--cyan);
-    }
-
-    /* Visual Sensor Viewport */
-    .sensor-viewport {
-      background: #050a15;
-      border: 1.5px solid #1e3a8a88;
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 175px;
-      position: relative;
       gap: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
 
-    .cam-frame {
-      position: relative;
-      width: 210px;
-      height: 140px;
-      border-radius: 12px;
+    .oled-strip {
+      background: #02060f;
+      border: 1.5px solid #1e3a8a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .oled-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+    }
+
+    .oled-main {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.4px;
+    }
+
+    .sensor-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 11px;
+      padding: 8px;
+    }
+
+    .cam-thumb {
+      width: 96px;
+      height: 68px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 2px solid #2563eb;
-      background: #02050d;
+      border: 1.5px solid #2563eb;
+      background: #000;
+      flex-shrink: 0;
+      position: relative;
     }
 
     video#webcam {
@@ -221,892 +215,633 @@
       transform: scaleX(-1);
     }
 
-    .target-reticle {
-      position: absolute;
-      inset: 14px;
-      border: 2px dashed rgba(56, 189, 248, 0.65);
-      border-radius: 10px;
-      pointer-events: none;
-    }
-
-    .flash-ring {
-      position: absolute;
-      inset: 0;
-      border: 4px solid #10b981;
-      border-radius: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
-
-    .flash-ring.show { opacity: 1; }
-
-    /* Audio & Slider Controls */
-    .meter-wrap {
-      width: 100%;
-      max-width: 320px;
+    .sensor-info {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
+      flex: 1;
     }
 
-    .vu-bar-bg {
-      height: 16px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid #1e293b;
-      padding: 2px;
+    .sensor-info p {
+      font-size: 0.71rem;
+      color: var(--muted);
+      line-height: 1.3;
     }
 
-    .vu-bar-fill {
-      height: 100%;
-      width: 15%;
-      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
-      border-radius: 999px;
-      transition: width 0.08s ease;
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: underline;
     }
 
-    .slider-box {
+    .slider-wrap {
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      width: 100%;
-      max-width: 320px;
     }
 
-    .slider-box label {
+    .slider-wrap label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #cbd5e1;
     }
 
-    .slider-box input[type="range"] {
+    input[type="range"] {
       width: 100%;
       accent-color: var(--cyan);
       cursor: pointer;
     }
 
-    .helper-text {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    /* 2 Big Teach Buttons */
-    .teach-pair {
+    .teach-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .btn-teach {
-      border-radius: 12px;
-      padding: 13px 10px;
-      font-size: 0.86rem;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.76rem;
       font-weight: 800;
+      color: #fff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      transition: transform 0.12s, box-shadow 0.15s;
-      color: #fff;
+      gap: 2px;
+      transition: transform 0.1s;
     }
 
-    .btn-teach:active { transform: scale(0.97); }
+    .btn-teach:active { transform: scale(0.96); }
 
-    .btn-teach.class-a {
-      background: linear-gradient(145deg, #064e3b, #065f46);
-      border: 1.5px solid #10b981;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+    .btn-a {
+      background: linear-gradient(145deg, #064e3b, #047857);
+      border: 1px solid #10b981;
     }
 
-    .btn-teach.class-b {
-      background: linear-gradient(145deg, #78350f, #92400e);
-      border: 1.5px solid #f59e0b;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+    .btn-b {
+      background: linear-gradient(145deg, #78350f, #b45309);
+      border: 1px solid #f59e0b;
     }
 
-    .count-pill {
-      font-size: 0.72rem;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 2px 9px;
-      border-radius: 999px;
-      color: #e2e8f0;
+    .btn-teach span.cnt {
+      font-size: 0.66rem;
+      opacity: 0.85;
     }
 
-    /* Primary CTA Train Button */
-    .btn-primary-train {
+    .btn-train {
       background: #1e293b;
       color: #64748b;
       border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 0.92rem;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.82rem;
       font-weight: 900;
-      letter-spacing: 0.4px;
       cursor: not-allowed;
-      transition: all 0.2s;
+      transition: 0.2s;
     }
 
-    .btn-primary-train.ready {
+    .btn-train.ready {
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       color: #020817;
       border-color: #7dd3fc;
       cursor: pointer;
-      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.45);
     }
 
-    .btn-primary-train.ready:hover {
-      filter: brightness(1.08);
-    }
-
-    /* RIGHT CARD: 2. Blue AI Box Hardware Twin */
-    .hardware-box {
-      background: linear-gradient(160deg, #143375 0%, #0b1b3d 55%, #061026 100%);
-      border: 2px solid #38bdf877;
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
-
-    .hw-status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .hw-tag {
-      font-size: 0.7rem;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: #bae6fd;
-      background: rgba(2, 6, 23, 0.5);
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid #38bdf844;
-    }
-
-    .hw-leds {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #93c5fd;
-    }
-
-    .led {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #334155;
-    }
-
-    .led.pwr { background: #10b981; box-shadow: 0 0 9px #10b981; }
-    .led.brain { background: #38bdf8; box-shadow: 0 0 9px #38bdf8; }
-    .led.brain.learning {
-      background: #f59e0b;
-      box-shadow: 0 0 12px #f59e0b;
-      animation: blink 0.25s infinite alternate;
-    }
-
-    @keyframes blink { from { opacity: 0.3; } to { opacity: 1; } }
-
-    /* Live OLED Display */
-    .oled-display {
-      background: #02050d;
-      border: 2px solid #0f172a;
+    /* Floating Right Status Pill */
+    .hud-hint {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 10;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
-      font-family: 'JetBrains Mono', monospace;
-      box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.15);
-    }
-
-    .oled-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      color: #7dd3fc;
-      margin-bottom: 4px;
-    }
-
-    .oled-status {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #34d399;
-      letter-spacing: 0.5px;
-    }
-
-    .oled-progress {
-      height: 6px;
-      background: #0f172a;
-      border-radius: 999px;
-      margin-top: 8px;
-      overflow: hidden;
-    }
-
-    .oled-bar {
-      height: 100%;
-      width: 0%;
-      background: #38bdf8;
-      transition: width 0.1s linear;
-    }
-
-    /* Physical Output Actuator Stage (Smart Bulb OR Flashing Alarm Beacon) */
-    .actuator-stage {
-      flex: 1;
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid #38bdf822;
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      position: relative;
-    }
-
-    .wire-label {
-      font-size: 0.68rem;
-      font-family: monospace;
-      color: #7dd3fc;
-      background: #040916;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid #1e3a8a;
-    }
-
-    /* Smart Bulb Graphic */
-    .bulb-unit {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      background: #1e293b;
-      border: 3px solid #334155;
-      display: grid;
-      place-items: center;
-      font-size: 34px;
-      transition: all 0.25s ease;
-    }
-
-    .bulb-unit.on {
-      background: radial-gradient(circle, #fef08a 10%, #facc15 65%, #eab308 100%);
-      border-color: #fef9c3;
-      box-shadow: 0 0 45px rgba(250, 204, 21, 0.85), 0 0 90px rgba(250, 204, 21, 0.45);
-      transform: scale(1.06);
-    }
-
-    /* Flashing Red Alarm Beacon Graphic */
-    .beacon-unit {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: #1f1218;
-      border: 3px solid #4c1d24;
-      display: grid;
-      place-items: center;
-      font-size: 34px;
-      transition: all 0.2s ease;
-    }
-
-    .beacon-unit.quiet {
-      background: #064e3b;
-      border-color: #10b981;
-      box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
-    }
-
-    .beacon-unit.alarm {
-      background: radial-gradient(circle, #fecaca 10%, #ef4444 65%, #b91c1c 100%);
-      border-color: #fee2e2;
-      animation: sirenFlash 0.35s infinite alternate;
-    }
-
-    @keyframes sirenFlash {
-      from {
-        box-shadow: 0 0 25px rgba(239, 68, 68, 0.7);
-        transform: scale(1.02);
-      }
-      to {
-        box-shadow: 0 0 60px rgba(239, 68, 68, 1), 0 0 100px rgba(239, 68, 68, 0.6);
-        transform: scale(1.1);
-      }
-    }
-
-    .actuator-caption {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-
-    /* Certificate Strip (Shown once trained) */
-    .cert-strip {
-      display: flex;
-      gap: 8px;
-      opacity: 0.35;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .cert-strip.unlocked {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .cert-strip input {
-      flex: 1;
-      background: #050a16;
-      border: 1px solid #2b3f66;
-      color: #fff;
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-    }
-
-    .cert-strip button {
-      background: var(--emerald);
-      color: #02140d;
-      border: none;
       padding: 8px 12px;
-      border-radius: 9px;
-      font-weight: 800;
-      font-size: 0.78rem;
-      cursor: pointer;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 680px) {
+      .hud-hint { display: none; }
     }
 
     .hidden { display: none !important; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-  <!-- TOP NAVIGATION -->
-  <header class="topbar">
+  <canvas id="canvas3d"></canvas>
+
+  <!-- TOP COMMAND STRIP -->
+  <header class="hud-top">
     <div class="brand">
-      <div class="logo-badge">BLUE AI BOX</div>
+      <div class="chip">BLUE AI BOX 3D</div>
       <div>
-        <h1 id="missionTitle">Mission 1: Touchless Smart Switch</h1>
-        <span id="missionSub">Teach your AI Box in 3 clicks — no coding needed</span>
+        <h1 id="missionHeader">Smart Lamp Vision Lab</h1>
+        <small>3D Hardware Digital Twin • Live Edge AI Training</small>
       </div>
     </div>
 
-    <div class="mission-tabs">
-      <button class="tab-btn active" id="tabSwitch" onclick="selectMission('switch')">💡 Touchless Switch</button>
-      <button class="tab-btn" id="tabAlarm" onclick="selectMission('alarm')">🚨 Library Noise Alarm</button>
+    <div class="tabs">
+      <button class="tab active" id="tabLamp" onclick="switchMode('lamp')">3D Smart Lamp</button>
+      <button class="tab" id="tabAlarm" onclick="switchMode('alarm')">3D Siren Beacon</button>
     </div>
 
-    <div class="top-actions">
-      <button class="btn-demo" onclick="runOneClickDemo()">▶ 1-Click Demo</button>
-      <button class="btn-reset" onclick="resetMission()">↺ Reset</button>
+    <div class="actions">
+      <button class="btn-demo" onclick="runInstantDemo()">▶ Live 3D Demo</button>
+      <button class="btn-reset" onclick="resetLab()">↺ Reset</button>
     </div>
   </header>
 
-  <!-- 2-COLUMN SPLIT-SCREEN COCKPIT -->
-  <main class="cockpit">
-    <!-- LEFT CARD: STEP 1 & 2 (TEACH EXAMPLES) -->
-    <section class="input-card">
-      <div class="card-header">
-        <span class="step-pill">1. Show Examples to Box</span>
-        <button class="input-toggle" id="sensorSwitchBtn" onclick="toggleInputSource()">Use Slider Instead</button>
+  <!-- FLOATING CONTROL DOCK -->
+  <aside class="hud-dock">
+    <div class="oled-strip">
+      <div class="oled-meta">
+        <span id="oledPort">PORT D4: 3D LAMP RELAY</span>
+        <span id="oledConf">IDLE</span>
       </div>
+      <div class="oled-main" id="oledStatus">TEACH 2 EXAMPLES EACH</div>
+    </div>
 
-      <!-- SENSOR VIEWPORT -->
-      <div class="sensor-viewport">
-        <!-- Webcam Feed (Mission 1 default) -->
-        <div id="camContainer" class="cam-frame">
-          <video id="webcam" autoplay playsinline muted></video>
-          <div class="target-reticle"></div>
-          <div class="flash-ring" id="flashRing"></div>
-        </div>
-
-        <!-- Live Audio / Manual Slider (Mission 2 or Fallback) -->
-        <div id="meterContainer" class="meter-wrap hidden">
-          <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;color:#cbd5e1;">
-            <span id="meterLabel">🔊 Live Sound / Sensor Level</span>
-            <span id="meterVal" style="color:#38bdf8;">22 dB</span>
-          </div>
-          <div class="vu-bar-bg">
-            <div class="vu-bar-fill" id="vuFill"></div>
-          </div>
-        </div>
-
-        <div id="sliderContainer" class="slider-box hidden">
-          <label>
-            <span id="sliderName">Adjust Sensor Value</span>
-            <span id="sliderDisplay" style="color:#38bdf8;">20%</span>
-          </label>
-          <input type="range" id="manualSlider" min="0" max="100" value="20" oninput="onSliderMove()" />
-        </div>
-
-        <p class="helper-text" id="helperPrompt">
-          Hold an <strong>Open Palm</strong> & tap <strong>Teach: LIGHT ON</strong> 3 times, then a <strong>Fist</strong> for <strong>LIGHT OFF</strong>.
-        </p>
+    <!-- Sensor Input -->
+    <div class="sensor-box" id="camBox">
+      <div class="cam-thumb">
+        <video id="webcam" autoplay playsinline muted></video>
       </div>
-
-      <!-- 2 BIG TEACH BUTTONS -->
-      <div class="teach-pair">
-        <button class="btn-teach class-a" onclick="recordExample(0)">
-          <span id="btnALabel">✋ Teach: LIGHT ON</span>
-          <span class="count-pill" id="cntA">0 examples</span>
-        </button>
-        <button class="btn-teach class-b" onclick="recordExample(1)">
-          <span id="btnBLabel">✊ Teach: LIGHT OFF</span>
-          <span class="count-pill" id="cntB">0 examples</span>
-        </button>
+      <div class="sensor-info">
+        <p id="camPrompt">Show <strong>Open Hand</strong> → Teach ON (2x), then <strong>Fist</strong> → Teach OFF (2x).</p>
+        <button class="link-btn" onclick="toggleSensorType()">Switch to Hardware Slider</button>
       </div>
+    </div>
 
-      <!-- CLICK 3: TRAIN CTA -->
-      <button class="btn-primary-train" id="trainBtn" onclick="trainBlueAIBox()">
-        ⚡ TEACH MY BLUE AI BOX (Add 3+ each)
+    <div class="sensor-box hidden" id="sliderBox">
+      <div class="slider-wrap">
+        <label>
+          <span id="sliderLabel">Sensor Input Level</span>
+          <span id="sliderVal" style="color:#38bdf8;">20%</span>
+        </label>
+        <input type="range" id="sensorSlider" min="0" max="100" value="20" oninput="onSliderInput()" />
+        <button class="link-btn" onclick="toggleSensorType()">Switch to Live Webcam</button>
+      </div>
+    </div>
+
+    <!-- 2 Teach Buttons -->
+    <div class="teach-row">
+      <button class="btn-teach btn-a" onclick="captureSample(0)">
+        <span id="lblA">Teach: LAMP ON</span>
+        <span class="cnt" id="cntA">0 / 2 samples</span>
       </button>
-    </section>
+      <button class="btn-teach btn-b" onclick="captureSample(1)">
+        <span id="lblB">Teach: LAMP OFF</span>
+        <span class="cnt" id="cntB">0 / 2 samples</span>
+      </button>
+    </div>
 
-    <!-- RIGHT CARD: STEP 3 (BLUE AI BOX HARDWARE TWIN) -->
-    <section class="hardware-box">
-      <div class="hw-status-bar">
-        <span class="hw-tag">BLUE AI BOX • HARDWARE UNIT</span>
-        <div class="hw-leds">
-          <span>POWER</span><div class="led pwr"></div>
-          <span>AI BRAIN</span><div class="led brain" id="brainLed"></div>
-        </div>
-      </div>
+    <!-- Train Button -->
+    <button class="btn-train" id="trainBtn" onclick="trainModel()">
+      ⚡ TRAIN BLUE AI BOX
+    </button>
+  </aside>
 
-      <!-- OLED DISPLAY -->
-      <div class="oled-display">
-        <div class="oled-top">
-          <span id="oledHeader">GPIO-1: SMART RELAY</span>
-          <span id="oledConf">READY</span>
-        </div>
-        <div class="oled-status" id="oledMain">WAITING FOR EXAMPLES</div>
-        <div class="oled-progress"><div class="oled-bar" id="oledBar"></div></div>
-      </div>
-
-      <!-- CONNECTED PHYSICAL ACTUATOR (BULB OR ALARM BEACON) -->
-      <div class="actuator-stage">
-        <span class="wire-label" id="wirePort">WIRED TO PORT D4 • 5V RELAY</span>
-
-        <!-- Smart Bulb (Mission 1) -->
-        <div id="bulbVisual" class="bulb-unit">💡</div>
-
-        <!-- Alarm Beacon (Mission 2) -->
-        <div id="beaconVisual" class="beacon-unit hidden">🚨</div>
-
-        <div class="actuator-caption" id="actuatorText">Smart Bulb is OFF</div>
-      </div>
-
-      <!-- LAB CERTIFICATE DOWNLOAD -->
-      <div class="cert-strip" id="certStrip">
-        <input type="text" id="studentName" value="Class 8 • Student Innovator" />
-        <button onclick="downloadCertificate()">⬇ Lab Certificate</button>
-      </div>
-    </section>
-  </main>
+  <div class="hud-hint">
+    Drag or Arrow Keys to orbit 3D Blue AI Box • Live GPIO Hardware Simulation
+  </div>
 
   <script>
-    // --- Mission Definitions ---
-    const MISSIONS = {
-      switch: {
-        title: 'Mission 1: Touchless Smart Switch',
-        sub: 'Teach your AI Box in 3 clicks — no coding needed',
-        btnA: '✋ Teach: LIGHT ON',
-        btnB: '✊ Teach: LIGHT OFF',
-        port: 'WIRED TO PORT D4 • SMART BULB RELAY',
-        oledHeader: 'GPIO-1: SMART RELAY',
-        stateA: 'LIGHT ON',
-        stateB: 'LIGHT OFF',
-        capA: 'Smart Bulb is GLOWING ON ✨',
-        capB: 'Smart Bulb is OFF',
-        camHelp: 'Show <strong>Open Palm</strong> → tap <strong>Teach: LIGHT ON</strong> (3x), then <strong>Closed Fist</strong> → <strong>Teach: LIGHT OFF</strong> (3x).',
-        sliderHelp: 'Move slider UP (80%) → tap <strong>Teach: LIGHT ON</strong> (3x), then DOWN (15%) → <strong>Teach: LIGHT OFF</strong> (3x).'
+    // =========================================================
+    // 1. THREE.JS 3D BLUE AI BOX & LAB BENCH SCENE
+    // =========================================================
+    const canvas = document.getElementById('canvas3d');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040812);
+    scene.fog = new THREE.FogExp2(0x040812, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 3.6, 6.8);
+    camera.lookAt(0, 0.6, 0);
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x38bdf8, 0.45);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    keyLight.position.set(5, 8, 6);
+    keyLight.castShadow = true;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0x2563eb, 1.5, 15);
+    rimLight.position.set(-4, 3, -3);
+    scene.add(rimLight);
+
+    // Lab Bench Grid Floor
+    const gridHelper = new THREE.GridHelper(24, 24, 0x1d4ed8, 0x0f172a);
+    scene.add(gridHelper);
+
+    const deskMat = new THREE.MeshStandardMaterial({ color: 0x070d1c, roughness: 0.7, metalness: 0.2 });
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 7), deskMat);
+    desk.position.y = -0.11;
+    desk.receiveShadow = true;
+    scene.add(desk);
+
+    // Main Rig Group (for smooth orbit)
+    const rigGroup = new THREE.Group();
+    scene.add(rigGroup);
+
+    // --- BLUE AI BOX 3D HARDWARE CHASSIS ---
+    const boxGroup = new THREE.Group();
+    boxGroup.position.set(-1.1, 0.45, 0);
+    rigGroup.add(boxGroup);
+
+    const chassisMat = new THREE.MeshStandardMaterial({
+      color: 0x1d4ed8,
+      roughness: 0.28,
+      metalness: 0.65
+    });
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.7), chassisMat);
+    chassis.castShadow = true;
+    boxGroup.add(chassis);
+
+    // Glowing Cyan Top Trim Bezel
+    const bezelMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.06, 1.74), bezelMat);
+    bezel.position.y = 0.44;
+    boxGroup.add(bezel);
+
+    // Front Dark OLED Panel
+    const oledScreenMat = new THREE.MeshStandardMaterial({
+      color: 0x020617,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.25,
+      roughness: 0.2
+    });
+    const oledPanel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.48, 0.06), oledScreenMat);
+    oledPanel.position.set(-0.2, 0.04, 0.86);
+    boxGroup.add(oledPanel);
+
+    // 3 Hardware LEDs on Front Right
+    const ledPwr = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x10b981 })
+    );
+    ledPwr.position.set(0.85, 0.18, 0.87);
+    boxGroup.add(ledPwr);
+
+    const ledBrainMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const ledBrain = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), ledBrainMat);
+    ledBrain.position.set(0.85, -0.08, 0.87);
+    boxGroup.add(ledBrain);
+
+    // GPIO Cable connecting Blue AI Box to Peripheral Actuator
+    const cableCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.1, 0.2, 0),
+      new THREE.Vector3(0.7, 0.08, 0.35),
+      new THREE.Vector3(1.3, 0.08, -0.2),
+      new THREE.Vector3(1.8, 0.2, 0)
+    ]);
+    const cableGeo = new THREE.TubeGeometry(cableCurve, 24, 0.045, 8, false);
+    const cableMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 });
+    const cableMesh = new THREE.Mesh(cableGeo, cableMat);
+    rigGroup.add(cableMesh);
+
+    // --- PERIPHERAL 1: 3D SMART LAMP ---
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(1.85, 0, 0);
+    rigGroup.add(lampGroup);
+
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.55, 0.16, 24), baseMat);
+    lampBase.position.y = 0.08;
+    lampGroup.add(lampBase);
+
+    const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 16), baseMat);
+    lampStem.position.y = 0.65;
+    lampGroup.add(lampStem);
+
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color: 0x475569,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.92
+    });
+    const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), bulbMat);
+    bulbMesh.position.y = 1.42;
+    lampGroup.add(bulbMesh);
+
+    const bulbPointLight = new THREE.PointLight(0xfacc15, 0, 12);
+    bulbPointLight.position.set(1.85, 1.6, 0.4);
+    rigGroup.add(bulbPointLight);
+
+    // --- PERIPHERAL 2: 3D ROTATING SIREN BEACON ---
+    const sirenGroup = new THREE.Group();
+    sirenGroup.position.set(1.85, 0, 0);
+    sirenGroup.visible = false;
+    rigGroup.add(sirenGroup);
+
+    const sirenBase = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.58, 0.25, 24), baseMat);
+    sirenBase.position.y = 0.125;
+    sirenGroup.add(sirenBase);
+
+    const domeMat = new THREE.MeshStandardMaterial({
+      color: 0x7f1d1d,
+      emissive: 0xef4444,
+      emissiveIntensity: 0.1,
+      roughness: 0.1,
+      transparent: true,
+      opacity: 0.85
+    });
+    const sirenDome = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.65, 24), domeMat);
+    sirenDome.position.y = 0.55;
+    sirenGroup.add(sirenDome);
+
+    const sirenRotor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.35, 0.12),
+      new THREE.MeshBasicMaterial({ color: 0xfef2f2 })
+    );
+    sirenRotor.position.y = 0.55;
+    sirenGroup.add(sirenRotor);
+
+    const sirenLight = new THREE.PointLight(0xef4444, 0, 12);
+    sirenLight.position.set(1.85, 1.2, 0.4);
+    rigGroup.add(sirenLight);
+
+    // Orbit Controls (Mouse/Touch Drag + Keyboard Arrows)
+    let targetRotY = 0.15;
+    let isDragging = false;
+    let prevX = 0;
+
+    canvas.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      targetRotY += (e.clientX - prevX) * 0.008;
+      prevX = e.clientX;
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') targetRotY -= 0.12;
+      if (e.key === 'ArrowRight') targetRotY += 0.12;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Animation Loop
+    let activeState = 'idle'; // 'idle' | 'training' | 'on' | 'off'
+    let clock = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      clock += 0.05;
+      rigGroup.rotation.y += (targetRotY - rigGroup.rotation.y) * 0.1;
+
+      if (activeState === 'training') {
+        ledBrainMat.color.setHex(Math.sin(clock * 4) > 0 ? 0xf59e0b : 0x38bdf8);
+        oledScreenMat.emissiveIntensity = 0.4 + Math.sin(clock * 4) * 0.25;
+      } else {
+        ledBrainMat.color.setHex(0x38bdf8);
+      }
+
+      if (currentMode === 'lamp') {
+        const isOn = activeState === 'on';
+        bulbMat.color.setHex(isOn ? 0xfef08a : 0x475569);
+        bulbMat.emissive.setHex(isOn ? 0xfacc15 : 0x000000);
+        bulbMat.emissiveIntensity += ((isOn ? 1.4 : 0) - bulbMat.emissiveIntensity) * 0.15;
+        bulbPointLight.intensity += ((isOn ? 3.5 : 0) - bulbPointLight.intensity) * 0.15;
+      } else {
+        const isAlarm = activeState === 'on'; // State A = Alarm Triggered
+        if (isAlarm) {
+          sirenRotor.rotation.y += 0.25;
+          const pulse = 0.7 + Math.sin(clock * 3.5) * 0.5;
+          domeMat.emissiveIntensity = pulse;
+          sirenLight.intensity = pulse * 3.8;
+        } else {
+          domeMat.emissiveIntensity += (0.08 - domeMat.emissiveIntensity) * 0.15;
+          sirenLight.intensity += (0 - sirenLight.intensity) * 0.15;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // =========================================================
+    // 2. REAL-TIME AI ENGINE (WEBCAM + SLIDER HYBRID)
+    // =========================================================
+    const CONFIG = {
+      lamp: {
+        header: 'Smart Lamp Vision Lab',
+        port: 'PORT D4: 3D LAMP RELAY',
+        lblA: 'Teach: LAMP ON',
+        lblB: 'Teach: LAMP OFF',
+        camText: 'Show <strong>Open Hand</strong> → Teach ON (2x), then <strong>Fist</strong> → Teach OFF (2x).',
+        stateA: 'SMART LAMP: ON ✨',
+        stateB: 'SMART LAMP: OFF'
       },
       alarm: {
-        title: 'Mission 2: Library Noise Alarm',
-        sub: 'Train Quiet vs Loud to trigger the Blue AI Box Alarm Beacon',
-        btnA: '🤫 Teach: QUIET',
-        btnB: '📢 Teach: LOUD ALARM',
-        port: 'WIRED TO PORT D7 • RED ALARM BEACON',
-        oledHeader: 'MIC-IN: NOISE GUARD',
-        stateA: 'LIBRARY QUIET',
-        stateB: 'NOISE ALARM!',
-        capA: 'Library is Quiet • Beacon Safe 🟢',
-        capB: 'TOO LOUD! Alarm Beacon Flashing 🚨',
-        camHelp: 'Stay <strong>Quiet</strong> → tap <strong>Teach: QUIET</strong> (3x), then <strong>Clap / Speak Loudly</strong> → <strong>Teach: LOUD ALARM</strong> (3x).',
-        sliderHelp: 'Set Noise LOW (20 dB) → tap <strong>Teach: QUIET</strong> (3x), then HIGH (85 dB) → <strong>Teach: LOUD ALARM</strong> (3x).'
+        header: 'Library Noise Beacon Lab',
+        port: 'PORT D7: 3D SIREN BEACON',
+        lblA: 'Teach: SIREN ON',
+        lblB: 'Teach: QUIET SAFE',
+        camText: 'Show <strong>Warning Sign / Loud</strong> → Teach SIREN (2x), then <strong>Calm / Low</strong> → QUIET (2x).',
+        stateA: 'SIREN ALARM ACTIVE 🚨',
+        stateB: 'LIBRARY QUIET • SAFE'
       }
     };
 
-    let activeMission = 'switch';
-    let useHardwareSensor = true; // true = Webcam (switch) / Mic (alarm); false = Manual Slider
-    let samples = []; // { vec: number[], label: 0|1 }
+    let currentMode = 'lamp';
+    let useCamera = true;
+    let samples = [];
     let isTrained = false;
-    let modelWeights = null;
-    let modelBias = 0;
-
-    let mediaStream = null;
-    let audioCtx = null;
-    let analyser = null;
-    let currentMicLevel = 0.15;
-    let loopTimer = null;
+    let weights = null;
+    let bias = 0;
+    let stream = null;
+    let inferTimer = null;
 
     const procCanvas = document.createElement('canvas');
     procCanvas.width = 8;
     procCanvas.height = 6;
     const pctx = procCanvas.getContext('2d');
 
-    // --- Sound Feedback ---
-    function playTone(freq = 600, dur = 0.08, type = 'sine') {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur);
-      } catch (e) {}
+    async function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabLamp').classList.toggle('active', mode === 'lamp');
+      document.getElementById('tabAlarm').classList.toggle('active', mode === 'alarm');
+
+      lampGroup.visible = mode === 'lamp';
+      sirenGroup.visible = mode === 'alarm';
+
+      const c = CONFIG[mode];
+      document.getElementById('missionHeader').textContent = c.header;
+      document.getElementById('oledPort').textContent = c.port;
+      document.getElementById('lblA').textContent = c.lblA;
+      document.getElementById('lblB').textContent = c.lblB;
+      document.getElementById('camPrompt').innerHTML = c.camText;
+
+      await resetLab();
     }
 
-    // --- Switch Mission Tab ---
-    async function selectMission(m) {
-      activeMission = m;
-      document.getElementById('tabSwitch').classList.toggle('active', m === 'switch');
-      document.getElementById('tabAlarm').classList.toggle('active', m === 'alarm');
+    async function initWebcam() {
+      if (inferTimer) clearInterval(inferTimer);
+      if (stream) stream.getTracks().forEach(t => t.stop());
 
-      const cfg = MISSIONS[m];
-      document.getElementById('missionTitle').textContent = cfg.title;
-      document.getElementById('missionSub').textContent = cfg.sub;
-      document.getElementById('btnALabel').textContent = cfg.btnA;
-      document.getElementById('btnBLabel').textContent = cfg.btnB;
-      document.getElementById('wirePort').textContent = cfg.port;
-      document.getElementById('oledHeader').textContent = cfg.oledHeader;
-
-      document.getElementById('bulbVisual').classList.toggle('hidden', m !== 'switch');
-      document.getElementById('beaconVisual').classList.toggle('hidden', m !== 'alarm');
-
-      useHardwareSensor = true;
-      document.getElementById('sensorSwitchBtn').textContent = 'Use Slider Instead';
-      await resetMission();
-    }
-
-    async function toggleInputSource() {
-      useHardwareSensor = !useHardwareSensor;
-      document.getElementById('sensorSwitchBtn').textContent = useHardwareSensor
-        ? 'Use Slider Instead'
-        : (activeMission === 'switch' ? 'Use Camera Instead' : 'Use Mic Instead');
-      await setupSensorHardware();
-    }
-
-    function stopStreams() {
-      if (loopTimer) clearInterval(loopTimer);
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = null;
-      }
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
-    }
-
-    async function setupSensorHardware() {
-      stopStreams();
-      const cfg = MISSIONS[activeMission];
-      const camEl = document.getElementById('camContainer');
-      const meterEl = document.getElementById('meterContainer');
-      const sliderEl = document.getElementById('sliderContainer');
-      const helpEl = document.getElementById('helperPrompt');
-
-      camEl.classList.add('hidden');
-      meterEl.classList.add('hidden');
-      sliderEl.classList.add('hidden');
-
-      if (!useHardwareSensor) {
-        sliderEl.classList.remove('hidden');
-        helpEl.innerHTML = cfg.sliderHelp;
-        document.getElementById('sliderName').textContent =
-          activeMission === 'switch' ? 'Hand Proximity Sensor' : 'Library Noise Level (dB)';
-        onSliderMove();
+      if (!useCamera) {
+        document.getElementById('camBox').classList.add('hidden');
+        document.getElementById('sliderBox').classList.remove('hidden');
         return;
       }
 
-      if (activeMission === 'switch') {
-        camEl.classList.remove('hidden');
-        helpEl.innerHTML = cfg.camHelp;
-        try {
-          mediaStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
-          document.getElementById('webcam').srcObject = mediaStream;
-          loopTimer = setInterval(() => {
-            if (isTrained && useHardwareSensor) runPrediction(getFeatureVector());
-          }, 160);
-        } catch (err) {
-          // Graceful fallback to slider if camera is blocked/missing
-          useHardwareSensor = false;
-          document.getElementById('sensorSwitchBtn').textContent = 'Retry Camera';
-          await setupSensorHardware();
-        }
-      } else {
-        // Library Noise Alarm -> Microphone input
-        meterEl.classList.remove('hidden');
-        helpEl.innerHTML = cfg.camHelp;
-        try {
-          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const src = audioCtx.createMediaStreamSource(mediaStream);
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 256;
-          src.connect(analyser);
-          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+      document.getElementById('camBox').classList.remove('hidden');
+      document.getElementById('sliderBox').classList.add('hidden');
 
-          loopTimer = setInterval(() => {
-            analyser.getByteTimeDomainData(dataArr);
-            let sum = 0;
-            for (let i = 0; i < dataArr.length; i++) {
-              const v = (dataArr[i] - 128) / 128;
-              sum += v * v;
-            }
-            const rms = Math.sqrt(sum / dataArr.length);
-            currentMicLevel = Math.min(1, rms * 4.5);
-            const db = Math.round(25 + currentMicLevel * 75);
-            document.getElementById('meterVal').textContent = db + ' dB';
-            document.getElementById('vuFill').style.width = Math.max(8, currentMicLevel * 100) + '%';
-
-            if (isTrained && useHardwareSensor) runPrediction(getFeatureVector());
-          }, 100);
-        } catch (err) {
-          useHardwareSensor = false;
-          document.getElementById('sensorSwitchBtn').textContent = 'Retry Mic';
-          await setupSensorHardware();
-        }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+        document.getElementById('webcam').srcObject = stream;
+        inferTimer = setInterval(() => {
+          if (isTrained && useCamera) predict(extractFeatures());
+        }, 160);
+      } catch (e) {
+        useCamera = false;
+        initWebcam();
       }
     }
 
-    function onSliderMove() {
-      const val = parseInt(document.getElementById('manualSlider').value, 10);
-      document.getElementById('sliderDisplay').textContent =
-        activeMission === 'switch' ? val + '%' : Math.round(20 + val * 0.8) + ' dB';
-      if (isTrained && !useHardwareSensor) {
-        runPrediction(getFeatureVector());
-      }
+    function toggleSensorType() {
+      useCamera = !useCamera;
+      initWebcam();
     }
 
-    function getFeatureVector() {
-      if (!useHardwareSensor) {
-        const v = parseInt(document.getElementById('manualSlider').value, 10) / 100;
+    function onSliderInput() {
+      const v = document.getElementById('sensorSlider').value;
+      document.getElementById('sliderVal').textContent = v + '%';
+      if (isTrained && !useCamera) predict(extractFeatures());
+    }
+
+    function extractFeatures() {
+      if (!useCamera) {
+        const v = parseInt(document.getElementById('sensorSlider').value, 10) / 100;
         return [v, v * v, 1 - v];
       }
-      if (activeMission === 'switch') {
-        const video = document.getElementById('webcam');
-        pctx.drawImage(video, 0, 0, 8, 6);
-        const d = pctx.getImageData(0, 0, 8, 6).data;
-        const vec = [];
-        for (let i = 0; i < d.length; i += 4) {
-          vec.push(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
-        }
-        return vec;
+      const video = document.getElementById('webcam');
+      pctx.drawImage(video, 0, 0, 8, 6);
+      const d = pctx.getImageData(0, 0, 8, 6).data;
+      const vec = [];
+      for (let i = 0; i < d.length; i += 4) {
+        vec.push(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+      }
+      return vec;
+    }
+
+    function captureSample(label) {
+      samples.push({ vec: extractFeatures(), label });
+      updateCounts();
+    }
+
+    function updateCounts() {
+      const a = samples.filter(s => s.label === 0).length;
+      const b = samples.filter(s => s.label === 1).length;
+      document.getElementById('cntA').textContent = `${a} / 2 samples`;
+      document.getElementById('cntB').textContent = `${b} / 2 samples`;
+
+      const btn = document.getElementById('trainBtn');
+      if (a >= 2 && b >= 2) {
+        btn.classList.add('ready');
+        document.getElementById('oledStatus').textContent = 'READY TO TRAIN';
       } else {
-        return [currentMicLevel, currentMicLevel * currentMicLevel, 1 - currentMicLevel];
+        btn.classList.remove('ready');
       }
     }
 
-    // --- Click 1 & 2: Record Examples ---
-    function recordExample(label) {
-      const vec = getFeatureVector();
-      samples.push({ vec, label });
-      playTone(label === 0 ? 680 : 440, 0.07);
-
-      const ring = document.getElementById('flashRing');
-      ring.style.borderColor = label === 0 ? '#10b981' : '#f59e0b';
-      ring.classList.add('show');
-      setTimeout(() => ring.classList.remove('show'), 180);
-
-      updateSampleUI();
-    }
-
-    function updateSampleUI() {
-      const cA = samples.filter(s => s.label === 0).length;
-      const cB = samples.filter(s => s.label === 1).length;
-      document.getElementById('cntA').textContent = `${cA} example${cA === 1 ? '' : 's'}`;
-      document.getElementById('cntB').textContent = `${cB} example${cB === 1 ? '' : 's'}`;
-
-      const trainBtn = document.getElementById('trainBtn');
-      if (cA >= 3 && cB >= 3) {
-        trainBtn.classList.add('ready');
-        trainBtn.textContent = '⚡ TEACH MY BLUE AI BOX';
-        document.getElementById('oledMain').textContent = 'READY TO LEARN';
-      } else {
-        trainBtn.classList.remove('ready');
-        trainBtn.textContent = `⚡ TEACH MY BLUE AI BOX (Need ${Math.max(0, 3 - cA)} & ${Math.max(0, 3 - cB)} more)`;
-      }
-    }
-
-    // --- Click 3: Fast Binary Perceptron + Centroid Classifier ---
-    function trainBlueAIBox(onComplete) {
+    function trainModel(doneCb) {
       const cA = samples.filter(s => s.label === 0);
       const cB = samples.filter(s => s.label === 1);
       if (cA.length < 2 || cB.length < 2) return;
 
-      const led = document.getElementById('brainLed');
-      const bar = document.getElementById('oledBar');
-      led.classList.add('learning');
-      document.getElementById('oledMain').textContent = 'LEARNING PATTERNS...';
+      activeState = 'training';
+      document.getElementById('oledStatus').textContent = 'TRAINING NPU...';
 
-      let pct = 0;
-      const anim = setInterval(() => {
-        pct += 10;
-        bar.style.width = pct + '%';
-        if (pct >= 100) {
-          clearInterval(anim);
-          // Compute deterministic class centroids + linear decision boundary
-          const dim = samples[0].vec.length;
-          const meanA = Array(dim).fill(0);
-          const meanB = Array(dim).fill(0);
+      setTimeout(() => {
+        const dim = samples[0].vec.length;
+        const mA = Array(dim).fill(0);
+        const mB = Array(dim).fill(0);
+        cA.forEach(s => s.vec.forEach((v, i) => mA[i] += v / cA.length));
+        cB.forEach(s => s.vec.forEach((v, i) => mB[i] += v / cB.length));
 
-          cA.forEach(s => s.vec.forEach((v, i) => meanA[i] += v / cA.length));
-          cB.forEach(s => s.vec.forEach((v, i) => meanB[i] += v / cB.length));
+        weights = mB.map((b, i) => b - mA[i]);
+        const pA = weights.reduce((acc, w, i) => acc + w * mA[i], 0);
+        const pB = weights.reduce((acc, w, i) => acc + w * mB[i], 0);
+        bias = -(pA + pB) / 2;
 
-          // Weight vector w = meanB - meanA, threshold = midpoint projection
-          modelWeights = meanB.map((b, i) => b - meanA[i]);
-          const projA = modelWeights.reduce((acc, w, i) => acc + w * meanA[i], 0);
-          const projB = modelWeights.reduce((acc, w, i) => acc + w * meanB[i], 0);
-          modelBias = -(projA + projB) / 2;
-
-          isTrained = true;
-          led.classList.remove('learning');
-          document.getElementById('certStrip').classList.add('unlocked');
-          playTone(880, 0.14);
-
-          runPrediction(getFeatureVector());
-          if (onComplete) onComplete();
-        }
-      }, 65);
+        isTrained = true;
+        predict(extractFeatures());
+        if (doneCb) doneCb();
+      }, 650);
     }
 
-    function runPrediction(vec) {
-      if (!isTrained || !modelWeights) return;
-      const cfg = MISSIONS[activeMission];
-      let score = modelBias;
-      for (let i = 0; i < vec.length; i++) {
-        score += modelWeights[i] * vec[i];
-      }
-
-      // Sigmoid confidence mapping
+    function predict(vec) {
+      if (!isTrained || !weights) return;
+      let score = bias;
+      for (let i = 0; i < vec.length; i++) score += weights[i] * vec[i];
       const probB = 1 / (1 + Math.exp(-score * 6));
-      const isClassB = probB >= 0.5;
-      const conf = Math.min(99, Math.max(65, Math.round((isClassB ? probB : 1 - probB) * 100)));
+      const isB = probB >= 0.5;
+      const conf = Math.min(99, Math.max(70, Math.round((isB ? probB : 1 - probB) * 100)));
 
-      document.getElementById('oledConf').textContent = `${conf}% CONFIDENCE`;
-      document.getElementById('oledMain').textContent = isClassB ? cfg.stateB : cfg.stateA;
-
-      if (activeMission === 'switch') {
-        const bulb = document.getElementById('bulbVisual');
-        const isLightOn = !isClassB; // Class A = LIGHT ON, Class B = LIGHT OFF
-        bulb.classList.toggle('on', isLightOn);
-        document.getElementById('actuatorText').textContent = isLightOn ? cfg.capA : cfg.capB;
-      } else {
-        const beacon = document.getElementById('beaconVisual');
-        beacon.classList.toggle('alarm', isClassB);
-        beacon.classList.toggle('quiet', !isClassB);
-        document.getElementById('actuatorText').textContent = isClassB ? cfg.capB : cfg.capA;
-      }
+      activeState = isB ? 'off' : 'on';
+      document.getElementById('oledConf').textContent = `${conf}% CONF`;
+      document.getElementById('oledStatus').textContent = isB
+        ? CONFIG[currentMode].stateB
+        : CONFIG[currentMode].stateA;
     }
 
-    // --- 1-Click Demo for Principals / Evaluators ---
-    async function runOneClickDemo() {
-      useHardwareSensor = false;
-      document.getElementById('sensorSwitchBtn').textContent =
-        activeMission === 'switch' ? 'Use Camera Instead' : 'Use Mic Instead';
-      await setupSensorHardware();
-
-      samples = [];
-      // Populate calibrated Class A and Class B examples
-      for (let i = 0; i < 4; i++) {
-        const aVal = activeMission === 'switch' ? 0.85 : 0.18;
-        const bVal = activeMission === 'switch' ? 0.15 : 0.88;
-        samples.push({ vec: [aVal, aVal * aVal, 1 - aVal], label: 0 });
-        samples.push({ vec: [bVal, bVal * bVal, 1 - bVal], label: 1 });
-      }
-      updateSampleUI();
-
-      trainBlueAIBox(() => {
-        const demoTarget = activeMission === 'switch' ? 88 : 90;
-        document.getElementById('manualSlider').value = demoTarget;
-        onSliderMove();
+    async function runInstantDemo() {
+      useCamera = false;
+      await initWebcam();
+      samples = [
+        { vec: [0.85, 0.72, 0.15], label: 0 },
+        { vec: [0.88, 0.77, 0.12], label: 0 },
+        { vec: [0.15, 0.02, 0.85], label: 1 },
+        { vec: [0.12, 0.01, 0.88], label: 1 }
+      ];
+      updateCounts();
+      trainModel(() => {
+        document.getElementById('sensorSlider').value = 88;
+        onSliderInput();
       });
     }
 
-    async function resetMission() {
+    async function resetLab() {
       samples = [];
       isTrained = false;
-      modelWeights = null;
-      document.getElementById('oledBar').style.width = '0%';
-      document.getElementById('oledConf').textContent = 'READY';
-      document.getElementById('oledMain').textContent = 'WAITING FOR EXAMPLES';
-      document.getElementById('certStrip').classList.remove('unlocked');
-
-      const cfg = MISSIONS[activeMission];
-      document.getElementById('bulbVisual').classList.remove('on');
-      const beacon = document.getElementById('beaconVisual');
-      beacon.classList.remove('alarm', 'quiet');
-      document.getElementById('actuatorText').textContent =
-        activeMission === 'switch' ? cfg.capB : 'Beacon Standby';
-
-      updateSampleUI();
-      await setupSensorHardware();
+      weights = null;
+      activeState = 'idle';
+      document.getElementById('oledConf').textContent = 'IDLE';
+      document.getElementById('oledStatus').textContent = 'TEACH 2 EXAMPLES EACH';
+      updateCounts();
+      await initWebcam();
     }
 
-    function downloadCertificate() {
-      const name = document.getElementById('studentName').value.trim() || 'Student Innovator';
-      const mission = MISSIONS[activeMission].title;
-      const c = document.createElement('canvas');
-      c.width = 640;
-      c.height = 300;
-      const g = c.getContext('2d');
-
-      const grad = g.createLinearGradient(0, 0, 640, 300);
-      grad.addColorStop(0, '#061026');
-      grad.addColorStop(1, '#1d4ed8');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 640, 300);
-
-      g.strokeStyle = '#38bdf8';
-      g.lineWidth = 4;
-      g.strokeRect(14, 14, 612, 272);
-
-      g.fillStyle = '#38bdf8';
-      g.font = 'bold 15px sans-serif';
-      g.fillText('BLUE AI BOX • OFFICIAL SCHOOL LAB CERTIFICATE', 34, 54);
-
-      g.fillStyle = '#ffffff';
-      g.font = 'bold 28px sans-serif';
-      g.fillText(name, 34, 106);
-
-      g.fillStyle = '#cbd5e1';
-      g.font = '18px sans-serif';
-      g.fillText(`Completed: ${mission}`, 34, 156);
-      g.fillText(`Training Examples Used: ${samples.length} Live Samples`, 34, 188);
-
-      g.fillStyle = '#34d399';
-      g.font = 'bold 15px monospace';
-      g.fillText('VERIFIED ON BLUE AI BOX CLASSROOM STUDIO', 34, 248);
-
-      const link = document.createElement('a');
-      link.download = 'blue-ai-box-certificate.png';
-      link.href = c.toDataURL();
-      link.click();
-    }
-
-    // Boot Mission 1
-    selectMission('switch');
+    // Boot
+    switchMode('lamp');
   </script>
 </body>
 </html>
