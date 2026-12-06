@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blue AI Box 3D — Interactive Hardware Lab</title>
+  <title>Blue AI Box</title>
   <style>
     :root {
-      --bg: #040812;
-      --glass: rgba(9, 17, 34, 0.82);
-      --border: rgba(56, 189, 248, 0.28);
-      --cyan: #38bdf8;
-      --blue: #2563eb;
+      --bg: #0b0f19;
+      --surface: #131926;
+      --surface-hover: #1b2336;
+      --border: #232d42;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
       --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #ef4444;
-      --text: #f8fafc;
+      --text: #f1f5f9;
       --muted: #94a3b8;
     }
 
@@ -22,826 +21,470 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      width: 100vw;
       height: 100vh;
-      overflow: hidden;
-      position: relative;
-    }
-
-    #canvas3d {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-
-    /* Floating Top Command Bar */
-    .hud-top {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 10;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Minimal Top Header */
+    header {
+      height: 56px;
+      padding: 0 20px;
+      display: flex;
       align-items: center;
-      gap: 8px;
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: -0.2px;
     }
 
-    .chip {
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #fff;
-      font-weight: 900;
-      font-size: 11px;
-      padding: 6px 9px;
-      border-radius: 7px;
-      letter-spacing: 0.8px;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
     }
 
-    .brand h1 {
-      font-size: 0.95rem;
-      font-weight: 800;
-    }
-
-    .brand small {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .tabs {
-      display: flex;
-      background: rgba(3, 7, 18, 0.8);
-      padding: 3px;
-      border-radius: 9px;
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      gap: 4px;
-    }
-
-    .tab {
+    .new-chat-btn {
       background: transparent;
-      border: none;
+      border: 1px solid var(--border);
       color: var(--muted);
-      padding: 5px 11px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: 0.15s;
     }
 
-    .tab.active {
-      background: #1d4ed8;
-      color: #fff;
-      box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
-    }
-
-    .actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn-demo {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #02140d;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .btn-reset {
-      background: rgba(15, 23, 42, 0.9);
+    .new-chat-btn:hover {
       color: var(--text);
-      border: 1px solid #334155;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.75rem;
-      cursor: pointer;
+      background: var(--surface);
     }
 
-    /* Floating Left Control Dock (Compact, Narrow-Window Safe) */
-    .hud-dock {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      width: 310px;
-      max-width: calc(100vw - 28px);
-      z-index: 10;
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .oled-strip {
-      background: #02060f;
-      border: 1.5px solid #1e3a8a;
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .oled-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.66rem;
-      color: #7dd3fc;
-      margin-bottom: 3px;
-    }
-
-    .oled-main {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #34d399;
-      letter-spacing: 0.4px;
-    }
-
-    .sensor-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 11px;
-      padding: 8px;
-    }
-
-    .cam-thumb {
-      width: 96px;
-      height: 68px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1.5px solid #2563eb;
-      background: #000;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    video#webcam {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-
-    .sensor-info {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+    /* Main Scrollable Stream */
+    main {
       flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
     }
 
-    .sensor-info p {
-      font-size: 0.71rem;
-      color: var(--muted);
-      line-height: 1.3;
-    }
-
-    .link-btn {
-      background: transparent;
-      border: none;
-      color: var(--cyan);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .slider-wrap {
+    .feed {
       width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin: auto 0;
+    }
+
+    /* Empty Hero State (Gemini / OpenAI Style) */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 0;
+    }
+
+    .hero-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      display: grid;
+      place-items: center;
+      color: #60a5fa;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .hero h1 {
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    /* Starter Prompt Chips */
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .chips { grid-template-columns: 1fr; }
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .slider-wrap label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #cbd5e1;
+    .chip:hover {
+      background: var(--surface-hover);
+      border-color: #334155;
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--cyan);
-      cursor: pointer;
+    .chip strong {
+      font-size: 0.84rem;
+      font-weight: 600;
     }
 
-    .teach-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-teach {
-      border-radius: 10px;
-      padding: 9px 6px;
+    .chip span {
       font-size: 0.76rem;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: transform 0.1s;
-    }
-
-    .btn-teach:active { transform: scale(0.96); }
-
-    .btn-a {
-      background: linear-gradient(145deg, #064e3b, #047857);
-      border: 1px solid #10b981;
-    }
-
-    .btn-b {
-      background: linear-gradient(145deg, #78350f, #b45309);
-      border: 1px solid #f59e0b;
-    }
-
-    .btn-teach span.cnt {
-      font-size: 0.66rem;
-      opacity: 0.85;
-    }
-
-    .btn-train {
-      background: #1e293b;
-      color: #64748b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 0.82rem;
-      font-weight: 900;
-      cursor: not-allowed;
-      transition: 0.2s;
-    }
-
-    .btn-train.ready {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #020817;
-      border-color: #7dd3fc;
-      cursor: pointer;
-      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.45);
-    }
-
-    /* Floating Right Status Pill */
-    .hud-hint {
-      position: fixed;
-      bottom: 14px;
-      right: 14px;
-      z-index: 10;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.72rem;
       color: var(--muted);
     }
 
-    @media (max-width: 680px) {
-      .hud-hint { display: none; }
+    /* Messages */
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      line-height: 1.6;
+      font-size: 0.94rem;
     }
 
-    .hidden { display: none !important; }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px 16px;
+      border-radius: 18px;
+      max-width: 82%;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      width: 100%;
+    }
+
+    .ai-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #60a5fa;
+    }
+
+    /* Embedded Interactive Lab Card inside Chat */
+    .lab-widget {
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .widget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .status-tag {
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
+
+    .metric-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: #0b0f19;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .widget-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .w-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .w-btn:hover {
+      background: #283548;
+    }
+
+    .w-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Bottom Composer (Clean ChatGPT / Gemini Bar) */
+    footer {
+      padding: 12px 16px 18px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .composer {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 10px 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .composer:focus-within {
+      border-color: #475569;
+    }
+
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .composer input::placeholder {
+      color: var(--muted);
+    }
+
+    .send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.15s;
+    }
+
+    .send-btn:hover {
+      opacity: 0.9;
+    }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-  <canvas id="canvas3d"></canvas>
-
-  <!-- TOP COMMAND STRIP -->
-  <header class="hud-top">
+  <header>
     <div class="brand">
-      <div class="chip">BLUE AI BOX 3D</div>
-      <div>
-        <h1 id="missionHeader">Smart Lamp Vision Lab</h1>
-        <small>3D Hardware Digital Twin • Live Edge AI Training</small>
-      </div>
+      <div class="brand-dot"></div>
+      <span>Blue AI Box</span>
     </div>
-
-    <div class="tabs">
-      <button class="tab active" id="tabLamp" onclick="switchMode('lamp')">3D Smart Lamp</button>
-      <button class="tab" id="tabAlarm" onclick="switchMode('alarm')">3D Siren Beacon</button>
-    </div>
-
-    <div class="actions">
-      <button class="btn-demo" onclick="runInstantDemo()">▶ Live 3D Demo</button>
-      <button class="btn-reset" onclick="resetLab()">↺ Reset</button>
-    </div>
+    <button class="new-chat-btn" onclick="resetChat()">+ New Session</button>
   </header>
 
-  <!-- FLOATING CONTROL DOCK -->
-  <aside class="hud-dock">
-    <div class="oled-strip">
-      <div class="oled-meta">
-        <span id="oledPort">PORT D4: 3D LAMP RELAY</span>
-        <span id="oledConf">IDLE</span>
-      </div>
-      <div class="oled-main" id="oledStatus">TEACH 2 EXAMPLES EACH</div>
-    </div>
+  <main id="scrollArea">
+    <div class="feed" id="feed">
+      <!-- Initial Centered Greeting -->
+      <div class="hero" id="heroState">
+        <div class="hero-icon">AI</div>
+        <h1>What do you want to train today?</h1>
+        <p>Describe an AI model for your Blue AI Box, test edge cases, or launch a classroom lab in seconds.</p>
 
-    <!-- Sensor Input -->
-    <div class="sensor-box" id="camBox">
-      <div class="cam-thumb">
-        <video id="webcam" autoplay playsinline muted></video>
-      </div>
-      <div class="sensor-info">
-        <p id="camPrompt">Show <strong>Open Hand</strong> → Teach ON (2x), then <strong>Fist</strong> → Teach OFF (2x).</p>
-        <button class="link-btn" onclick="toggleSensorType()">Switch to Hardware Slider</button>
-      </div>
-    </div>
-
-    <div class="sensor-box hidden" id="sliderBox">
-      <div class="slider-wrap">
-        <label>
-          <span id="sliderLabel">Sensor Input Level</span>
-          <span id="sliderVal" style="color:#38bdf8;">20%</span>
-        </label>
-        <input type="range" id="sensorSlider" min="0" max="100" value="20" oninput="onSliderInput()" />
-        <button class="link-btn" onclick="toggleSensorType()">Switch to Live Webcam</button>
+        <div class="chips">
+          <button class="chip" onclick="sendPrompt('Train a model to detect classroom noise levels')">
+            <strong>Noise Monitor Model</strong>
+            <span>Classify quiet vs. loud room audio</span>
+          </button>
+          <button class="chip" onclick="sendPrompt('Debug why my vision model fails in low light')">
+            <strong>Fix Low-Light Vision Bias</strong>
+            <span>Test & repair a broken camera model</span>
+          </button>
+          <button class="chip" onclick="sendPrompt('Build a smart attendance trigger on GPIO pin 4')">
+            <strong>GPIO Automation Rule</strong>
+            <span>Connect AI detection to box hardware</span>
+          </button>
+        </div>
       </div>
     </div>
+  </main>
 
-    <!-- 2 Teach Buttons -->
-    <div class="teach-row">
-      <button class="btn-teach btn-a" onclick="captureSample(0)">
-        <span id="lblA">Teach: LAMP ON</span>
-        <span class="cnt" id="cntA">0 / 2 samples</span>
-      </button>
-      <button class="btn-teach btn-b" onclick="captureSample(1)">
-        <span id="lblB">Teach: LAMP OFF</span>
-        <span class="cnt" id="cntB">0 / 2 samples</span>
-      </button>
-    </div>
-
-    <!-- Train Button -->
-    <button class="btn-train" id="trainBtn" onclick="trainModel()">
-      ⚡ TRAIN BLUE AI BOX
-    </button>
-  </aside>
-
-  <div class="hud-hint">
-    Drag or Arrow Keys to orbit 3D Blue AI Box • Live GPIO Hardware Simulation
-  </div>
+  <footer>
+    <form class="composer" onsubmit="handleSubmit(event)">
+      <input id="promptInput" type="text" placeholder="Ask Blue AI Box to train, test, or build a model..." autocomplete="off" />
+      <button class="send-btn" type="submit" title="Send">↑</button>
+    </form>
+  </footer>
 
   <script>
-    // =========================================================
-    // 1. THREE.JS 3D BLUE AI BOX & LAB BENCH SCENE
-    // =========================================================
-    const canvas = document.getElementById('canvas3d');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
+    const feed = document.getElementById('feed');
+    const heroState = document.getElementById('heroState');
+    const promptInput = document.getElementById('promptInput');
+    const scrollArea = document.getElementById('scrollArea');
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x040812);
-    scene.fog = new THREE.FogExp2(0x040812, 0.045);
-
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 3.6, 6.8);
-    camera.lookAt(0, 0.6, 0);
-
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0x38bdf8, 0.45);
-    scene.add(ambientLight);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    keyLight.position.set(5, 8, 6);
-    keyLight.castShadow = true;
-    scene.add(keyLight);
-
-    const rimLight = new THREE.PointLight(0x2563eb, 1.5, 15);
-    rimLight.position.set(-4, 3, -3);
-    scene.add(rimLight);
-
-    // Lab Bench Grid Floor
-    const gridHelper = new THREE.GridHelper(24, 24, 0x1d4ed8, 0x0f172a);
-    scene.add(gridHelper);
-
-    const deskMat = new THREE.MeshStandardMaterial({ color: 0x070d1c, roughness: 0.7, metalness: 0.2 });
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 7), deskMat);
-    desk.position.y = -0.11;
-    desk.receiveShadow = true;
-    scene.add(desk);
-
-    // Main Rig Group (for smooth orbit)
-    const rigGroup = new THREE.Group();
-    scene.add(rigGroup);
-
-    // --- BLUE AI BOX 3D HARDWARE CHASSIS ---
-    const boxGroup = new THREE.Group();
-    boxGroup.position.set(-1.1, 0.45, 0);
-    rigGroup.add(boxGroup);
-
-    const chassisMat = new THREE.MeshStandardMaterial({
-      color: 0x1d4ed8,
-      roughness: 0.28,
-      metalness: 0.65
-    });
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.7), chassisMat);
-    chassis.castShadow = true;
-    boxGroup.add(chassis);
-
-    // Glowing Cyan Top Trim Bezel
-    const bezelMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.06, 1.74), bezelMat);
-    bezel.position.y = 0.44;
-    boxGroup.add(bezel);
-
-    // Front Dark OLED Panel
-    const oledScreenMat = new THREE.MeshStandardMaterial({
-      color: 0x020617,
-      emissive: 0x0ea5e9,
-      emissiveIntensity: 0.25,
-      roughness: 0.2
-    });
-    const oledPanel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.48, 0.06), oledScreenMat);
-    oledPanel.position.set(-0.2, 0.04, 0.86);
-    boxGroup.add(oledPanel);
-
-    // 3 Hardware LEDs on Front Right
-    const ledPwr = new THREE.Mesh(
-      new THREE.SphereGeometry(0.06, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0x10b981 })
-    );
-    ledPwr.position.set(0.85, 0.18, 0.87);
-    boxGroup.add(ledPwr);
-
-    const ledBrainMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const ledBrain = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), ledBrainMat);
-    ledBrain.position.set(0.85, -0.08, 0.87);
-    boxGroup.add(ledBrain);
-
-    // GPIO Cable connecting Blue AI Box to Peripheral Actuator
-    const cableCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.1, 0.2, 0),
-      new THREE.Vector3(0.7, 0.08, 0.35),
-      new THREE.Vector3(1.3, 0.08, -0.2),
-      new THREE.Vector3(1.8, 0.2, 0)
-    ]);
-    const cableGeo = new THREE.TubeGeometry(cableCurve, 24, 0.045, 8, false);
-    const cableMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 });
-    const cableMesh = new THREE.Mesh(cableGeo, cableMat);
-    rigGroup.add(cableMesh);
-
-    // --- PERIPHERAL 1: 3D SMART LAMP ---
-    const lampGroup = new THREE.Group();
-    lampGroup.position.set(1.85, 0, 0);
-    rigGroup.add(lampGroup);
-
-    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
-    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.55, 0.16, 24), baseMat);
-    lampBase.position.y = 0.08;
-    lampGroup.add(lampBase);
-
-    const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 16), baseMat);
-    lampStem.position.y = 0.65;
-    lampGroup.add(lampStem);
-
-    const bulbMat = new THREE.MeshStandardMaterial({
-      color: 0x475569,
-      emissive: 0x000000,
-      emissiveIntensity: 0,
-      roughness: 0.15,
-      transparent: true,
-      opacity: 0.92
-    });
-    const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), bulbMat);
-    bulbMesh.position.y = 1.42;
-    lampGroup.add(bulbMesh);
-
-    const bulbPointLight = new THREE.PointLight(0xfacc15, 0, 12);
-    bulbPointLight.position.set(1.85, 1.6, 0.4);
-    rigGroup.add(bulbPointLight);
-
-    // --- PERIPHERAL 2: 3D ROTATING SIREN BEACON ---
-    const sirenGroup = new THREE.Group();
-    sirenGroup.position.set(1.85, 0, 0);
-    sirenGroup.visible = false;
-    rigGroup.add(sirenGroup);
-
-    const sirenBase = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.58, 0.25, 24), baseMat);
-    sirenBase.position.y = 0.125;
-    sirenGroup.add(sirenBase);
-
-    const domeMat = new THREE.MeshStandardMaterial({
-      color: 0x7f1d1d,
-      emissive: 0xef4444,
-      emissiveIntensity: 0.1,
-      roughness: 0.1,
-      transparent: true,
-      opacity: 0.85
-    });
-    const sirenDome = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.65, 24), domeMat);
-    sirenDome.position.y = 0.55;
-    sirenGroup.add(sirenDome);
-
-    const sirenRotor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.35, 0.12),
-      new THREE.MeshBasicMaterial({ color: 0xfef2f2 })
-    );
-    sirenRotor.position.y = 0.55;
-    sirenGroup.add(sirenRotor);
-
-    const sirenLight = new THREE.PointLight(0xef4444, 0, 12);
-    sirenLight.position.set(1.85, 1.2, 0.4);
-    rigGroup.add(sirenLight);
-
-    // Orbit Controls (Mouse/Touch Drag + Keyboard Arrows)
-    let targetRotY = 0.15;
-    let isDragging = false;
-    let prevX = 0;
-
-    canvas.addEventListener('mousedown', e => { isDragging = true; prevX = e.clientX; });
-    window.addEventListener('mouseup', () => { isDragging = false; });
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      targetRotY += (e.clientX - prevX) * 0.008;
-      prevX = e.clientX;
-    });
-
-    window.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') targetRotY -= 0.12;
-      if (e.key === 'ArrowRight') targetRotY += 0.12;
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    // Animation Loop
-    let activeState = 'idle'; // 'idle' | 'training' | 'on' | 'off'
-    let clock = 0;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      clock += 0.05;
-      rigGroup.rotation.y += (targetRotY - rigGroup.rotation.y) * 0.1;
-
-      if (activeState === 'training') {
-        ledBrainMat.color.setHex(Math.sin(clock * 4) > 0 ? 0xf59e0b : 0x38bdf8);
-        oledScreenMat.emissiveIntensity = 0.4 + Math.sin(clock * 4) * 0.25;
-      } else {
-        ledBrainMat.color.setHex(0x38bdf8);
-      }
-
-      if (currentMode === 'lamp') {
-        const isOn = activeState === 'on';
-        bulbMat.color.setHex(isOn ? 0xfef08a : 0x475569);
-        bulbMat.emissive.setHex(isOn ? 0xfacc15 : 0x000000);
-        bulbMat.emissiveIntensity += ((isOn ? 1.4 : 0) - bulbMat.emissiveIntensity) * 0.15;
-        bulbPointLight.intensity += ((isOn ? 3.5 : 0) - bulbPointLight.intensity) * 0.15;
-      } else {
-        const isAlarm = activeState === 'on'; // State A = Alarm Triggered
-        if (isAlarm) {
-          sirenRotor.rotation.y += 0.25;
-          const pulse = 0.7 + Math.sin(clock * 3.5) * 0.5;
-          domeMat.emissiveIntensity = pulse;
-          sirenLight.intensity = pulse * 3.8;
-        } else {
-          domeMat.emissiveIntensity += (0.08 - domeMat.emissiveIntensity) * 0.15;
-          sirenLight.intensity += (0 - sirenLight.intensity) * 0.15;
-        }
-      }
-
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    // =========================================================
-    // 2. REAL-TIME AI ENGINE (WEBCAM + SLIDER HYBRID)
-    // =========================================================
-    const CONFIG = {
-      lamp: {
-        header: 'Smart Lamp Vision Lab',
-        port: 'PORT D4: 3D LAMP RELAY',
-        lblA: 'Teach: LAMP ON',
-        lblB: 'Teach: LAMP OFF',
-        camText: 'Show <strong>Open Hand</strong> → Teach ON (2x), then <strong>Fist</strong> → Teach OFF (2x).',
-        stateA: 'SMART LAMP: ON ✨',
-        stateB: 'SMART LAMP: OFF'
-      },
-      alarm: {
-        header: 'Library Noise Beacon Lab',
-        port: 'PORT D7: 3D SIREN BEACON',
-        lblA: 'Teach: SIREN ON',
-        lblB: 'Teach: QUIET SAFE',
-        camText: 'Show <strong>Warning Sign / Loud</strong> → Teach SIREN (2x), then <strong>Calm / Low</strong> → QUIET (2x).',
-        stateA: 'SIREN ALARM ACTIVE 🚨',
-        stateB: 'LIBRARY QUIET • SAFE'
-      }
-    };
-
-    let currentMode = 'lamp';
-    let useCamera = true;
-    let samples = [];
-    let isTrained = false;
-    let weights = null;
-    let bias = 0;
-    let stream = null;
-    let inferTimer = null;
-
-    const procCanvas = document.createElement('canvas');
-    procCanvas.width = 8;
-    procCanvas.height = 6;
-    const pctx = procCanvas.getContext('2d');
-
-    async function switchMode(mode) {
-      currentMode = mode;
-      document.getElementById('tabLamp').classList.toggle('active', mode === 'lamp');
-      document.getElementById('tabAlarm').classList.toggle('active', mode === 'alarm');
-
-      lampGroup.visible = mode === 'lamp';
-      sirenGroup.visible = mode === 'alarm';
-
-      const c = CONFIG[mode];
-      document.getElementById('missionHeader').textContent = c.header;
-      document.getElementById('oledPort').textContent = c.port;
-      document.getElementById('lblA').textContent = c.lblA;
-      document.getElementById('lblB').textContent = c.lblB;
-      document.getElementById('camPrompt').innerHTML = c.camText;
-
-      await resetLab();
+    function handleSubmit(e) {
+      e.preventDefault();
+      const text = promptInput.value.trim();
+      if (!text) return;
+      promptInput.value = '';
+      sendPrompt(text);
     }
 
-    async function initWebcam() {
-      if (inferTimer) clearInterval(inferTimer);
-      if (stream) stream.getTracks().forEach(t => t.stop());
+    function sendPrompt(text) {
+      if (heroState) heroState.style.display = 'none';
+      feed.style.margin = '0';
 
-      if (!useCamera) {
-        document.getElementById('camBox').classList.add('hidden');
-        document.getElementById('sliderBox').classList.remove('hidden');
-        return;
-      }
+      // User message bubble
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg user';
+      userDiv.textContent = text;
+      feed.appendChild(userDiv);
 
-      document.getElementById('camBox').classList.remove('hidden');
-      document.getElementById('sliderBox').classList.add('hidden');
+      // Simulated AI response with interactive Blue AI Box lab card
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'msg ai';
+        const widgetId = 'w-' + Date.now();
 
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
-        document.getElementById('webcam').srcObject = stream;
-        inferTimer = setInterval(() => {
-          if (isTrained && useCamera) predict(extractFeatures());
-        }, 160);
-      } catch (e) {
-        useCamera = false;
-        initWebcam();
-      }
+        aiDiv.innerHTML = `
+          <div class="ai-header">
+            <div class="brand-dot"></div>
+            <span>Blue AI Box Studio</span>
+          </div>
+          <div>Here is an interactive model workspace ready for <strong>"${escapeHtml(text)}"</strong>. Run training or test edge cases directly below:</div>
+          <div class="lab-widget" id="${widgetId}">
+            <div class="widget-top">
+              <strong>Model Pipeline • Edge NPU Ready</strong>
+              <span class="status-tag" id="${widgetId}-status">Untrained</span>
+            </div>
+            <div class="metric-row">
+              <div class="metric-label">
+                <span>Validation Accuracy</span>
+                <span id="${widgetId}-acc">50%</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" id="${widgetId}-bar" style="width: 50%;"></div>
+              </div>
+            </div>
+            <div class="widget-actions">
+              <button class="w-btn primary" onclick="runTrain('${widgetId}')">▶ Train on Blue AI Box</button>
+              <button class="w-btn" onclick="testEdgeCase('${widgetId}')">⚡ Test Edge Case</button>
+            </div>
+          </div>
+        `;
+        feed.appendChild(aiDiv);
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+      }, 220);
+
+      scrollArea.scrollTop = scrollArea.scrollHeight;
     }
 
-    function toggleSensorType() {
-      useCamera = !useCamera;
-      initWebcam();
-    }
-
-    function onSliderInput() {
-      const v = document.getElementById('sensorSlider').value;
-      document.getElementById('sliderVal').textContent = v + '%';
-      if (isTrained && !useCamera) predict(extractFeatures());
-    }
-
-    function extractFeatures() {
-      if (!useCamera) {
-        const v = parseInt(document.getElementById('sensorSlider').value, 10) / 100;
-        return [v, v * v, 1 - v];
-      }
-      const video = document.getElementById('webcam');
-      pctx.drawImage(video, 0, 0, 8, 6);
-      const d = pctx.getImageData(0, 0, 8, 6).data;
-      const vec = [];
-      for (let i = 0; i < d.length; i += 4) {
-        vec.push(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
-      }
-      return vec;
-    }
-
-    function captureSample(label) {
-      samples.push({ vec: extractFeatures(), label });
-      updateCounts();
-    }
-
-    function updateCounts() {
-      const a = samples.filter(s => s.label === 0).length;
-      const b = samples.filter(s => s.label === 1).length;
-      document.getElementById('cntA').textContent = `${a} / 2 samples`;
-      document.getElementById('cntB').textContent = `${b} / 2 samples`;
-
-      const btn = document.getElementById('trainBtn');
-      if (a >= 2 && b >= 2) {
-        btn.classList.add('ready');
-        document.getElementById('oledStatus').textContent = 'READY TO TRAIN';
-      } else {
-        btn.classList.remove('ready');
-      }
-    }
-
-    function trainModel(doneCb) {
-      const cA = samples.filter(s => s.label === 0);
-      const cB = samples.filter(s => s.label === 1);
-      if (cA.length < 2 || cB.length < 2) return;
-
-      activeState = 'training';
-      document.getElementById('oledStatus').textContent = 'TRAINING NPU...';
+    function runTrain(id) {
+      const status = document.getElementById(id + '-status');
+      const acc = document.getElementById(id + '-acc');
+      const bar = document.getElementById(id + '-bar');
+      status.textContent = 'Training...';
+      status.style.color = '#f59e0b';
 
       setTimeout(() => {
-        const dim = samples[0].vec.length;
-        const mA = Array(dim).fill(0);
-        const mB = Array(dim).fill(0);
-        cA.forEach(s => s.vec.forEach((v, i) => mA[i] += v / cA.length));
-        cB.forEach(s => s.vec.forEach((v, i) => mB[i] += v / cB.length));
-
-        weights = mB.map((b, i) => b - mA[i]);
-        const pA = weights.reduce((acc, w, i) => acc + w * mA[i], 0);
-        const pB = weights.reduce((acc, w, i) => acc + w * mB[i], 0);
-        bias = -(pA + pB) / 2;
-
-        isTrained = true;
-        predict(extractFeatures());
-        if (doneCb) doneCb();
-      }, 650);
+        status.textContent = 'Trained • 96% Ready';
+        status.style.color = '#10b981';
+        acc.textContent = '96%';
+        bar.style.width = '96%';
+      }, 600);
     }
 
-    function predict(vec) {
-      if (!isTrained || !weights) return;
-      let score = bias;
-      for (let i = 0; i < vec.length; i++) score += weights[i] * vec[i];
-      const probB = 1 / (1 + Math.exp(-score * 6));
-      const isB = probB >= 0.5;
-      const conf = Math.min(99, Math.max(70, Math.round((isB ? probB : 1 - probB) * 100)));
-
-      activeState = isB ? 'off' : 'on';
-      document.getElementById('oledConf').textContent = `${conf}% CONF`;
-      document.getElementById('oledStatus').textContent = isB
-        ? CONFIG[currentMode].stateB
-        : CONFIG[currentMode].stateA;
+    function testEdgeCase(id) {
+      const status = document.getElementById(id + '-status');
+      const acc = document.getElementById(id + '-acc');
+      const bar = document.getElementById(id + '-bar');
+      status.textContent = 'Low-Light Edge Case Detected';
+      status.style.color = '#f59e0b';
+      acc.textContent = '64%';
+      bar.style.width = '64%';
     }
 
-    async function runInstantDemo() {
-      useCamera = false;
-      await initWebcam();
-      samples = [
-        { vec: [0.85, 0.72, 0.15], label: 0 },
-        { vec: [0.88, 0.77, 0.12], label: 0 },
-        { vec: [0.15, 0.02, 0.85], label: 1 },
-        { vec: [0.12, 0.01, 0.88], label: 1 }
-      ];
-      updateCounts();
-      trainModel(() => {
-        document.getElementById('sensorSlider').value = 88;
-        onSliderInput();
-      });
+    function resetChat() {
+      feed.innerHTML = '';
+      feed.appendChild(heroState);
+      heroState.style.display = 'flex';
+      feed.style.margin = 'auto 0';
     }
 
-    async function resetLab() {
-      samples = [];
-      isTrained = false;
-      weights = null;
-      activeState = 'idle';
-      document.getElementById('oledConf').textContent = 'IDLE';
-      document.getElementById('oledStatus').textContent = 'TEACH 2 EXAMPLES EACH';
-      updateCounts();
-      await initWebcam();
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
-
-    // Boot
-    switchMode('lamp');
   </script>
 </body>
 </html>
