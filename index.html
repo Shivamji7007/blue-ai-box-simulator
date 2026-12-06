@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blue AI Box — Classroom AI Studio</title>
+  <title>Blue AI Box — Hardware Twin & School Lab OS</title>
   <style>
     :root {
-      --bg: #050a14;
-      --surface: #0b1324;
-      --surface-2: #111c33;
-      --border: #1e2d4d;
+      --bg: #040812;
+      --panel: #0a1224;
+      --panel-alt: #0f1b36;
+      --border: #1d2e52;
       --blue: #2563eb;
       --cyan: #38bdf8;
       --emerald: #10b981;
       --amber: #f59e0b;
-      --rose: #f43f5e;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -27,685 +26,639 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #0f2147 0%, var(--bg) 60%);
+      background: radial-gradient(circle at 50% -10%, #10295c 0%, var(--bg) 65%);
       color: var(--text);
       min-height: 100vh;
-      padding: 18px;
-    }
-
-    .app {
-      max-width: 1260px;
-      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      padding: 12px 16px;
+      gap: 12px;
     }
 
-    /* Top Product Header */
-    .topbar {
+    /* Compact Top Command Bar */
+    .header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      background: linear-gradient(135deg, #0b162e, #12264f);
-      border: 1px solid #38bdf844;
-      border-radius: 16px;
-      padding: 16px 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .hardware-icon {
-      width: 52px;
-      height: 52px;
+      gap: 10px;
+      background: rgba(10, 18, 36, 0.92);
+      border: 1px solid #38bdf833;
       border-radius: 14px;
-      background: linear-gradient(145deg, #2563eb, #0284c7);
-      border: 1.5px solid #7dd3fc;
+      padding: 10px 16px;
+    }
+
+    .logo-wrap {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      gap: 10px;
+    }
+
+    .logo-chip {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
       font-weight: 900;
-      font-size: 16px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      letter-spacing: 0.6px;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
     }
 
-    .hardware-icon span {
-      width: 24px;
-      height: 4px;
-      border-radius: 4px;
-      background: var(--emerald);
-      margin-top: 4px;
-      box-shadow: 0 0 8px var(--emerald);
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
+    .logo-wrap h1 {
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 0.2px;
     }
 
-    .brand p {
-      font-size: 0.84rem;
+    .logo-wrap span {
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Interactive 3-Step Mission Strip */
-    .mission-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-    }
-
-    @media (max-width: 780px) {
-      .mission-strip { grid-template-columns: 1fr; }
-    }
-
-    .mission-step {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #080f1e;
-      border: 1px solid transparent;
-      transition: all 0.2s;
-    }
-
-    .mission-step.active {
-      background: #102347;
-      border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
-    }
-
-    .mission-step.done {
-      border-color: #10b98155;
-    }
-
-    .step-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #1e293b;
-      color: var(--cyan);
-      font-weight: 800;
-      font-size: 0.82rem;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .mission-step.done .step-num {
-      background: var(--emerald);
-      color: #03150e;
-    }
-
-    .mission-text strong {
       display: block;
-      font-size: 0.85rem;
     }
 
-    .mission-text small {
+    .lab-tabs {
+      display: flex;
+      gap: 6px;
+      background: #060b17;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
       color: var(--muted);
-      font-size: 0.76rem;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
     }
 
-    /* Workspace Grid */
-    .workspace {
+    .tab-btn.active {
+      background: #1d4ed8;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-demo {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #02140d;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: #16223b;
+      color: var(--text);
+      border: 1px solid #2b3f66;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Zero-Scroll 3-Column Cockpit */
+    .cockpit {
+      flex: 1;
       display: grid;
-      grid-template-columns: 1.05fr 1fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 14px;
+      align-items: stretch;
     }
 
     @media (max-width: 1024px) {
-      .workspace { grid-template-columns: 1fr; }
+      .cockpit { grid-template-columns: 1fr; }
     }
 
-    .panel {
-      background: var(--surface);
+    .card {
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .panel-header {
+    .card-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
+      font-size: 0.85rem;
+      font-weight: 800;
       color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
 
-    .panel h2 {
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .sub {
-      font-size: 0.83rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    /* Dual Sensor Pad: Drawing + Live 10x10 Matrix */
-    .sensor-stage {
+    /* Left: Optical Sensor Pad */
+    .sensor-deck {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      background: #070d1a;
-      border: 1px solid #1e3a8a66;
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .pad-row {
-      display: flex;
-      align-items: center;
       justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: #060b17;
+      border: 1px solid #1e3a8a66;
+      border-radius: 12px;
+      padding: 10px;
     }
 
-    .pad-box {
+    .pad-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
-    .pad-box span {
-      font-size: 0.72rem;
+    .pad-col small {
+      font-size: 0.68rem;
       color: var(--muted);
-      font-weight: 600;
-      letter-spacing: 0.4px;
+      font-weight: 700;
     }
 
     canvas#drawCanvas {
-      background: #020617;
+      background: #02050d;
       border: 2px solid #2563eb;
-      border-radius: 12px;
+      border-radius: 10px;
       cursor: crosshair;
       touch-action: none;
-      box-shadow: inset 0 0 18px rgba(37, 99, 235, 0.25);
     }
 
     canvas#gridPreview {
-      background: #020617;
-      border: 1.5px solid #334155;
-      border-radius: 10px;
+      background: #02050d;
+      border: 1px solid #334155;
+      border-radius: 8px;
     }
 
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-weight: 600;
-      font-size: 0.83rem;
-      transition: transform 0.12s, background 0.15s, border-color 0.15s;
-    }
-
-    button:active { transform: scale(0.97); }
-
-    .btn-ghost {
-      background: #16223b;
-      color: var(--text);
-      border: 1px solid #26385e;
-      flex: 1;
-    }
-
-    .btn-ghost:hover {
-      background: #1e2f52;
-      border-color: var(--cyan);
-    }
-
-    .teach-grid {
+    .quick-presets {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
-    .btn-teach {
-      background: var(--surface-2);
+    .preset-btn {
+      background: #0f1b36;
+      border: 1px solid #2563eb44;
       color: var(--text);
-      border: 1px solid #2563eb55;
-      padding: 10px 6px;
+      border-radius: 9px;
+      padding: 8px 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
+      transition: 0.15s;
     }
 
-    .btn-teach:hover {
+    .preset-btn:hover {
       border-color: var(--cyan);
-      background: #172b52;
+      background: #172b54;
     }
 
-    .btn-teach .badge-count {
-      font-size: 0.73rem;
+    .preset-btn span.cnt {
+      font-size: 0.68rem;
       color: var(--cyan);
-      font-weight: 700;
     }
 
-    /* Brain Controls */
-    .slider-card {
-      background: #070d1a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
+    .pad-tools {
+      display: flex;
+      gap: 6px;
     }
 
-    .slider-top {
+    .pad-tools button {
+      flex: 1;
+      background: #13203d;
+      border: 1px solid #26385e;
+      color: var(--muted);
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pad-tools button:hover {
+      color: #fff;
+      border-color: var(--cyan);
+    }
+
+    /* Center: Interactive Physical BLUE AI BOX Hardware Unit */
+    .hardware-unit {
+      background: linear-gradient(160deg, #16377a 0%, #0b1c40 55%, #071229 100%);
+      border: 2px solid #38bdf877;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      position: relative;
+    }
+
+    .hw-top-plate {
       display: flex;
       justify-content: space-between;
-      font-size: 0.83rem;
-      font-weight: 600;
+      align-items: center;
+    }
+
+    .hw-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: #bae6fd;
+      background: rgba(2, 6, 23, 0.45);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #38bdf844;
+    }
+
+    .led-bank {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hw-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #334155;
+    }
+
+    .hw-led.pwr { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .hw-led.npu { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .hw-led.busy.active {
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+      animation: pulse 0.25s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
+
+    /* OLED Hardware Screen */
+    .oled-screen {
+      background: #02060f;
+      border: 2px solid #0f172a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.15);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .oled-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+
+    .oled-main {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #34d399;
+      letter-spacing: 0.5px;
+      margin: 4px 0;
+    }
+
+    .oled-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .hw-knobs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .knob-box {
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid #38bdf822;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .knob-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
-    .slider-top span:last-child {
-      color: var(--cyan);
-    }
-
-    .slider-hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    input[type="range"] {
+    .knob-box input[type="range"] {
       width: 100%;
-      accent-color: var(--cyan);
-      cursor: pointer;
+      accent-color: #38bdf8;
     }
 
-    .btn-train {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      color: #fff;
-      font-size: 0.94rem;
-      font-weight: 700;
-      padding: 13px;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-    }
-
-    .btn-train:hover { filter: brightness(1.08); }
-    .btn-train:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .kpi {
-      background: #070d1a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .kpi small {
-      display: block;
-      font-size: 0.73rem;
-      color: var(--muted);
-    }
-
-    .kpi strong {
-      font-size: 1.25rem;
-      color: var(--emerald);
-    }
-
-    .kpi.warn strong { color: var(--amber); }
-
-    canvas#chartCanvas {
-      width: 100%;
-      height: 115px;
-      background: #040812;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    /* Live Prediction & Neural Visualizer */
-    .verdict-banner {
-      background: linear-gradient(135deg, #0b1f3a, #0e2a47);
-      border: 1px solid #38bdf855;
+    .hw-btn-train {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #020817;
+      border: none;
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .hw-btn-train:hover { filter: brightness(1.08); }
+    .hw-btn-train:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .ports-strip {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid #38bdf822;
+      font-size: 0.65rem;
+      color: #7dd3fc;
+      font-family: monospace;
     }
 
-    .verdict-banner small {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .port-tag {
+      background: #030712;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid #1e3a8a;
     }
 
-    .verdict-banner strong {
-      font-size: 1.15rem;
-      color: var(--cyan);
-    }
-
-    .conf-pill {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--emerald);
-      font-weight: 800;
-      font-size: 0.85rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .bars {
+    /* Right: Live Confidence & Neural Activity */
+    .conf-list {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
-    .bar-card {
-      background: #070d1a;
+    .conf-item {
+      background: #060b17;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 8px 10px;
     }
 
-    .bar-head {
+    .conf-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.83rem;
-      font-weight: 600;
-      margin-bottom: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
     }
 
-    .track {
-      height: 8px;
+    .bar-bg {
+      height: 7px;
       background: #1e293b;
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .fill {
+    .bar-fill {
       height: 100%;
       width: 33%;
-      background: #3b82f6;
-      border-radius: 999px;
-      transition: width 0.2s ease;
+      background: #2563eb;
+      transition: width 0.2s;
     }
 
-    .fill.top {
+    .bar-fill.win {
       background: linear-gradient(90deg, #10b981, #34d399);
     }
 
     canvas#netCanvas {
       width: 100%;
-      height: 110px;
+      height: 105px;
       background: #040812;
       border: 1px solid var(--border);
       border-radius: 10px;
     }
 
-    .export-bar {
+    .cert-row {
       display: flex;
-      gap: 8px;
-      margin-top: auto;
+      gap: 6px;
     }
 
-    .export-bar input {
+    .cert-row input {
       flex: 1;
-      background: #070d1a;
-      border: 1px solid #2b3f66;
-      color: var(--text);
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 0.83rem;
+      background: #060b17;
+      border: 1px solid #26385e;
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
     }
 
-    .btn-cert {
-      background: var(--emerald);
-      color: #03150e;
+    .cert-row button {
+      background: #10b981;
+      color: #02140d;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
       font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
     }
-
-    .btn-cert:hover { filter: brightness(1.08); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- HEADER -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="hardware-icon">AI<span></span></div>
-        <div>
-          <h1>BLUE AI BOX — Classroom AI Studio</h1>
-          <p>Visual Edge-AI Hardware Simulator • Train, Inspect & Test Real Neural Networks</p>
-        </div>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <button class="btn-ghost" onclick="resetAll()">↺ Reset Lab</button>
-      </div>
-    </header>
-
-    <!-- GUIDED 3-STEP MISSION BAR -->
-    <div class="mission-strip">
-      <div class="mission-step active" id="step1Box">
-        <div class="step-num">1</div>
-        <div class="mission-text">
-          <strong>Teach with Examples</strong>
-          <small>Draw a shape & click its label button</small>
-        </div>
-      </div>
-      <div class="mission-step" id="step2Box">
-        <div class="step-num">2</div>
-        <div class="mission-text">
-          <strong>Train the AI Brain</strong>
-          <small>Click Train to learn from your examples</small>
-        </div>
-      </div>
-      <div class="mission-step" id="step3Box">
-        <div class="step-num">3</div>
-        <div class="mission-text">
-          <strong>Test Live Predictions</strong>
-          <small>Draw any new shape to test accuracy</small>
-        </div>
+  <!-- TOP BAR -->
+  <header class="header">
+    <div class="logo-wrap">
+      <div class="logo-chip">BLUE AI BOX</div>
+      <div>
+        <h1>School Edge-AI Hardware Simulator</h1>
+        <span>Zero-Code Classroom Kit • Live Optical Sensor + Neural Core</span>
       </div>
     </div>
 
-    <!-- MAIN 3-COLUMN STUDIO -->
-    <div class="workspace">
-      <!-- PANEL 1: SENSOR PAD + MATRIX VISION -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="tag">Step 1 • Input Sensor</span>
+    <div class="lab-tabs">
+      <button class="tab-btn active" onclick="switchLab(0, this)">Lab 1: Vision Shapes</button>
+      <button class="tab-btn" onclick="switchLab(1, this)">Lab 2: Smart Recycle</button>
+      <button class="tab-btn" onclick="switchLab(2, this)">Lab 3: Traffic Signs</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-demo" onclick="runAutoDemo()">▶ 1-Click Live Demo</button>
+      <button class="btn-reset" onclick="resetLab()">↺ Reset</button>
+    </div>
+  </header>
+
+  <!-- SINGLE-SCREEN 3-COLUMN COCKPIT -->
+  <main class="cockpit">
+    <!-- LEFT: OPTICAL SENSOR INPUT -->
+    <section class="card">
+      <div class="card-title">
+        <span>1. Optical Camera Sensor</span>
+        <span style="font-size:0.7rem; color:#94a3b8;">DRAW OR TAP SAMPLE</span>
+      </div>
+
+      <div class="sensor-deck">
+        <div class="pad-col">
+          <small>CAMERA LENS INPUT</small>
+          <canvas id="drawCanvas" width="145" height="145"></canvas>
         </div>
-        <h2>Draw & See What the AI Sees</h2>
-        <p class="sub">
-          Draw on the left pad. The right box shows the <strong>10×10 centered sensor grid</strong> the Blue AI Box actually reads.
-        </p>
-
-        <div class="sensor-stage">
-          <div class="pad-row">
-            <div class="pad-box">
-              <span>YOUR DRAWING PAD</span>
-              <canvas id="drawCanvas" width="160" height="160"></canvas>
-            </div>
-            <div class="pad-box">
-              <span>AI 10×10 SENSOR VIEW</span>
-              <canvas id="gridPreview" width="120" height="120"></canvas>
-            </div>
-          </div>
-
-          <div class="toolbar">
-            <button class="btn-ghost" onclick="clearPad()">Clear Pad</button>
-            <button class="btn-ghost" onclick="loadSmartStarter()">+ Load 24 Starter Shapes</button>
-          </div>
+        <div class="pad-col">
+          <small>10×10 NPU MATRIX</small>
+          <canvas id="gridPreview" width="110" height="110"></canvas>
         </div>
+      </div>
 
-        <div class="teach-grid">
-          <button class="btn-teach" onclick="addSample(0)">
-            <span>⭕ Teach Circle</span>
-            <span class="badge-count" id="cnt-0">0 examples</span>
-          </button>
-          <button class="btn-teach" onclick="addSample(1)">
-            <span>🔺 Teach Triangle</span>
-            <span class="badge-count" id="cnt-1">0 examples</span>
-          </button>
-          <button class="btn-teach" onclick="addSample(2)">
-            <span>⬜ Teach Square</span>
-            <span class="badge-count" id="cnt-2">0 examples</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- PANEL 2: BRAIN TRAINING -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="tag">Step 2 • AI Brain Core</span>
-        </div>
-        <h2>Configure & Train Neural Core</h2>
-        <p class="sub">
-          Tune how big the AI brain is and how many practice rounds it runs, then hit <strong>Train</strong>.
-        </p>
-
-        <div class="slider-card">
-          <div class="slider-top">
-            <span>Brain Size (Hidden Neurons)</span>
-            <span id="lblNeurons">16 Neurons</span>
-          </div>
-          <div class="slider-hint">More neurons = remembers complex hand-drawn variations</div>
-          <input type="range" id="neurons" min="6" max="24" step="2" value="16"
-            oninput="document.getElementById('lblNeurons').textContent = this.value + ' Neurons'" />
-        </div>
-
-        <div class="slider-card">
-          <div class="slider-top">
-            <span>Practice Rounds (Epochs)</span>
-            <span id="lblEpochs">90 Rounds</span>
-          </div>
-          <div class="slider-hint">How many times the AI reviews all training examples</div>
-          <input type="range" id="epochs" min="20" max="150" step="10" value="90"
-            oninput="document.getElementById('lblEpochs').textContent = this.value + ' Rounds'" />
-        </div>
-
-        <button class="btn-train" id="trainBtn" onclick="trainModel()">
-          ⚡ Train Blue AI Box
+      <div class="quick-presets">
+        <button class="preset-btn" onclick="teachCurrent(0)">
+          <span id="lblBtn0">⭕ Circle</span>
+          <span class="cnt" id="cnt0">0 samples</span>
         </button>
+        <button class="preset-btn" onclick="teachCurrent(1)">
+          <span id="lblBtn1">🔺 Triangle</span>
+          <span class="cnt" id="cnt1">0 samples</span>
+        </button>
+        <button class="preset-btn" onclick="teachCurrent(2)">
+          <span id="lblBtn2">⬜ Square</span>
+          <span class="cnt" id="cnt2">0 samples</span>
+        </button>
+      </div>
 
-        <div class="kpi-row">
-          <div class="kpi">
-            <small>Score on Practice Data</small>
-            <strong id="kpiAcc">0%</strong>
-          </div>
-          <div class="kpi warn">
-            <small>Mistake Level (Loss)</small>
-            <strong id="kpiLoss">1.10</strong>
-          </div>
+      <div class="pad-tools">
+        <button onclick="clearPad()">Clear Lens</button>
+        <button onclick="seedLabData()">+ Auto-Collect 24 Samples</button>
+      </div>
+    </section>
+
+    <!-- CENTER: PHYSICAL BLUE AI BOX HARDWARE CONSOLE -->
+    <section class="hardware-unit">
+      <div class="hw-top-plate">
+        <div class="hw-badge">BLUE AI BOX • REV 1.0</div>
+        <div class="led-bank">
+          <span style="font-size:0.65rem;color:#93c5fd;">PWR</span><div class="hw-led pwr"></div>
+          <span style="font-size:0.65rem;color:#93c5fd;">NPU</span><div class="hw-led npu"></div>
+          <span style="font-size:0.65rem;color:#93c5fd;">TRN</span><div class="hw-led busy" id="trnLed"></div>
         </div>
+      </div>
 
-        <canvas id="chartCanvas" width="340" height="115"></canvas>
-      </section>
-
-      <!-- PANEL 3: LIVE INFERENCE & NEURAL MAP -->
-      <section class="panel">
-        <div class="panel-header">
-          <span class="tag">Step 3 • Live AI Brain</span>
+      <div class="oled-screen">
+        <div class="oled-row">
+          <span id="oledMode">LAB: VISION SHAPES</span>
+          <span id="oledAcc">ACC: --%</span>
         </div>
-        <h2>Real-Time Guess & Brain Activity</h2>
-        <p class="sub">
-          Draw any shape on Step 1 to watch neurons light up and see which shape wins.
-        </p>
+        <div class="oled-main" id="oledVerdict">READY TO TRAIN</div>
+        <div class="oled-sub" id="oledSub">24 samples loaded • Press TRAIN NPU</div>
+      </div>
 
-        <div class="verdict-banner">
-          <div>
-            <small>Blue AI Box Prediction</small>
-            <strong id="verdictText">Waiting for Drawing...</strong>
-          </div>
-          <div class="conf-pill" id="verdictConf">--%</div>
+      <div class="hw-knobs">
+        <div class="knob-box">
+          <label><span>NEURONS</span><span id="valN">16</span></label>
+          <input type="range" id="inpN" min="6" max="24" step="2" value="16"
+            oninput="document.getElementById('valN').textContent=this.value" />
         </div>
-
-        <div class="bars">
-          <div class="bar-card">
-            <div class="bar-head"><span>⭕ Circle</span><span id="p-0">33%</span></div>
-            <div class="track"><div class="fill" id="b-0"></div></div>
-          </div>
-          <div class="bar-card">
-            <div class="bar-head"><span>🔺 Triangle</span><span id="p-1">33%</span></div>
-            <div class="track"><div class="fill" id="b-1"></div></div>
-          </div>
-          <div class="bar-card">
-            <div class="bar-head"><span>⬜ Square</span><span id="p-2">33%</span></div>
-            <div class="track"><div class="fill" id="b-2"></div></div>
-          </div>
+        <div class="knob-box">
+          <label><span>EPOCHS</span><span id="valE">80</span></label>
+          <input type="range" id="inpE" min="20" max="140" step="10" value="80"
+            oninput="document.getElementById('valE').textContent=this.value" />
         </div>
+      </div>
 
-        <canvas id="netCanvas" width="340" height="110"></canvas>
+      <button class="hw-btn-train" id="trainBtn" onclick="trainNPU()">
+        ⚡ TRAIN BLUE AI BOX NPU
+      </button>
 
-        <div class="export-bar">
-          <input type="text" id="teamName" value="Class 9 AI Squad" placeholder="Student / School Name" />
-          <button class="btn-cert" onclick="exportCertificate()">⬇ Export Card</button>
+      <div class="ports-strip">
+        <span class="port-tag">CAM-IN: ACTIVE</span>
+        <span class="port-tag">GPIO: 3.3V OK</span>
+        <span class="port-tag">USB-C: EDGE MODE</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE OUTPUT & NEURAL ACTIVITY -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. Live AI Brain Output</span>
+        <span id="lossTag" style="font-size:0.7rem; color:#f59e0b;">LOSS: 1.10</span>
+      </div>
+
+      <div class="conf-list">
+        <div class="conf-item">
+          <div class="conf-top"><span id="outName0">⭕ Circle</span><span id="pct0">33%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="bar0"></div></div>
         </div>
-      </section>
-    </div>
-  </div>
+        <div class="conf-item">
+          <div class="conf-top"><span id="outName1">🔺 Triangle</span><span id="pct1">33%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="bar1"></div></div>
+        </div>
+        <div class="conf-item">
+          <div class="conf-top"><span id="outName2">⬜ Square</span><span id="pct2">33%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="bar2"></div></div>
+        </div>
+      </div>
+
+      <canvas id="netCanvas" width="320" height="105"></canvas>
+
+      <div class="cert-row">
+        <input type="text" id="studentInput" value="Blue AI Lab • Class 9" />
+        <button onclick="exportCard()">⬇ Save Card</button>
+      </div>
+    </section>
+  </main>
 
   <script>
+    const LABS = [
+      {
+        name: 'VISION SHAPES',
+        classes: ['⭕ Circle', '🔺 Triangle', '⬜ Square'],
+        short: ['CIRCLE', 'TRIANGLE', 'SQUARE']
+      },
+      {
+        name: 'SMART RECYCLE',
+        classes: ['🧴 Bottle (Cyl)', '📦 Box (Rect)', '🥤 Cup (Cone)'],
+        short: ['PLASTIC BOTTLE', 'CARDBOARD BOX', 'PAPER CUP']
+      },
+      {
+        name: 'TRAFFIC SIGNS',
+        classes: ['🛑 Stop (Oct/O)', '⚠️ Yield (Tri)', '🟦 Zone (Sq)'],
+        short: ['STOP SIGN', 'YIELD SIGN', 'SPEED ZONE']
+      }
+    ];
+
+    let activeLab = 0;
+    let dataset = [];
+    let model = null;
+    let lastAcc = 0;
+    let drawing = false;
+    let hasInk = false;
+
     const drawCanvas = document.getElementById('drawCanvas');
     const dctx = drawCanvas.getContext('2d');
     const gridCanvas = document.getElementById('gridPreview');
     const gctx = gridCanvas.getContext('2d');
     const netCanvas = document.getElementById('netCanvas');
     const nctx = netCanvas.getContext('2d');
-    const chartCanvas = document.getElementById('chartCanvas');
-    const cctx = chartCanvas.getContext('2d');
 
-    dctx.lineWidth = 11;
+    dctx.lineWidth = 10;
     dctx.lineCap = 'round';
     dctx.lineJoin = 'round';
     dctx.strokeStyle = '#38bdf8';
 
-    let drawing = false;
-    let hasInk = false;
-    let dataset = [];
-    let model = null;
-    let lastAcc = 0;
-    const labels = ['Circle', 'Triangle', 'Square'];
-
-    // --- Pointer Handling ---
-    function getCoords(e) {
+    function pos(e) {
       const r = drawCanvas.getBoundingClientRect();
       const cx = e.touches ? e.touches[0].clientX : e.clientX;
       const cy = e.touches ? e.touches[0].clientY : e.clientY;
@@ -716,340 +669,269 @@
     }
 
     drawCanvas.addEventListener('mousedown', e => {
-      drawing = true;
-      hasInk = true;
-      const p = getCoords(e);
-      dctx.beginPath();
-      dctx.moveTo(p.x, p.y);
+      drawing = true; hasInk = true;
+      const p = pos(e); dctx.beginPath(); dctx.moveTo(p.x, p.y);
     });
-
     drawCanvas.addEventListener('mousemove', e => {
       if (!drawing) return;
-      const p = getCoords(e);
-      dctx.lineTo(p.x, p.y);
-      dctx.stroke();
-      const vec = extractCenteredGrid();
-      renderGridPreview(vec);
-      if (model) runInference(vec);
+      const p = pos(e); dctx.lineTo(p.x, p.y); dctx.stroke();
+      const v = getNormalizedGrid();
+      renderMatrix(v);
+      if (model) predict(v);
     });
-
     window.addEventListener('mouseup', () => { drawing = false; });
 
     drawCanvas.addEventListener('touchstart', e => {
-      e.preventDefault();
-      drawing = true;
-      hasInk = true;
-      const p = getCoords(e);
-      dctx.beginPath();
-      dctx.moveTo(p.x, p.y);
+      e.preventDefault(); drawing = true; hasInk = true;
+      const p = pos(e); dctx.beginPath(); dctx.moveTo(p.x, p.y);
     }, { passive: false });
-
     drawCanvas.addEventListener('touchmove', e => {
-      e.preventDefault();
-      if (!drawing) return;
-      const p = getCoords(e);
-      dctx.lineTo(p.x, p.y);
-      dctx.stroke();
-      const vec = extractCenteredGrid();
-      renderGridPreview(vec);
-      if (model) runInference(vec);
+      e.preventDefault(); if (!drawing) return;
+      const p = pos(e); dctx.lineTo(p.x, p.y); dctx.stroke();
+      const v = getNormalizedGrid();
+      renderMatrix(v);
+      if (model) predict(v);
     }, { passive: false });
-
     window.addEventListener('touchend', () => { drawing = false; });
 
     function clearPad() {
       dctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       hasInk = false;
-      renderGridPreview(Array(100).fill(0));
+      renderMatrix(Array(100).fill(0));
     }
 
-    // --- Auto-Centered Bounding-Box 10x10 Feature Extractor ---
-    // Fixes off-center or small hand-drawn shapes!
-    function extractCenteredGrid() {
-      const w = drawCanvas.width;
-      const h = drawCanvas.height;
+    function getNormalizedGrid() {
+      const w = drawCanvas.width, h = drawCanvas.height;
       const img = dctx.getImageData(0, 0, w, h).data;
-
-      let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+      let minX = w, minY = h, maxX = 0, maxY = 0, ok = false;
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           if (img[(y * w + x) * 4 + 3] > 30) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            found = true;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            ok = true;
           }
         }
       }
+      if (!ok) return Array(100).fill(0);
 
-      if (!found) return Array(100).fill(0);
-
-      // Normalize drawing into a centered 100x100 virtual canvas
-      const norm = document.createElement('canvas');
-      norm.width = 100;
-      norm.height = 100;
-      const nctx2 = norm.getContext('2d');
-
-      const bw = Math.max(maxX - minX, 1);
-      const bh = Math.max(maxY - minY, 1);
-      const scale = 72 / Math.max(bw, bh);
-      const dw = bw * scale;
-      const dh = bh * scale;
-      const dx = (100 - dw) / 2;
-      const dy = (100 - dh) / 2;
-
-      nctx2.drawImage(drawCanvas, minX, minY, bw, bh, dx, dy, dw, dh);
-      const normData = nctx2.getImageData(0, 0, 100, 100).data;
+      const tmp = document.createElement('canvas');
+      tmp.width = 100; tmp.height = 100;
+      const tctx = tmp.getContext('2d');
+      const bw = Math.max(maxX - minX, 1), bh = Math.max(maxY - minY, 1);
+      const s = 72 / Math.max(bw, bh);
+      tctx.drawImage(drawCanvas, minX, minY, bw, bh, (100 - bw * s) / 2, (100 - bh * s) / 2, bw * s, bh * s);
+      const nd = tctx.getImageData(0, 0, 100, 100).data;
 
       const vec = [];
       for (let gy = 0; gy < 10; gy++) {
         for (let gx = 0; gx < 10; gx++) {
-          let active = 0;
+          let sum = 0;
           for (let y = 0; y < 10; y++) {
             for (let x = 0; x < 10; x++) {
-              const idx = ((gy * 10 + y) * 100 + (gx * 10 + x)) * 4;
-              if (normData[idx + 3] > 25) active++;
+              if (nd[((gy * 10 + y) * 100 + (gx * 10 + x)) * 4 + 3] > 25) sum++;
             }
           }
-          vec.push(Math.min(1, active / 45));
+          vec.push(Math.min(1, sum / 42));
         }
       }
       return vec;
     }
 
-    function renderGridPreview(vec) {
+    function renderMatrix(vec) {
       const cell = gridCanvas.width / 10;
       gctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
       for (let r = 0; r < 10; r++) {
         for (let c = 0; c < 10; c++) {
           const val = vec[r * 10 + c];
-          gctx.fillStyle = val > 0.05 ? `rgba(56, 189, 248, ${0.15 + val * 0.85})` : '#060d1f';
+          gctx.fillStyle = val > 0.05 ? `rgba(56, 189, 248, ${0.2 + val * 0.8})` : '#060d1f';
           gctx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
         }
       }
     }
 
-    // --- Dataset & Augmented Starter Pack ---
-    function updateCounters() {
-      const counts = [0, 0, 0];
-      dataset.forEach(d => counts[d.y]++);
-      counts.forEach((c, i) => {
-        document.getElementById(`cnt-${i}`).textContent = `${c} example${c === 1 ? '' : 's'}`;
-      });
-      if (dataset.length >= 6) {
-        document.getElementById('step1Box').classList.add('done');
-        document.getElementById('step2Box').classList.add('active');
+    function switchLab(idx, el) {
+      activeLab = idx;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const lab = LABS[idx];
+      document.getElementById('oledMode').textContent = 'LAB: ' + lab.name;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`lblBtn${i}`).textContent = lab.classes[i];
+        document.getElementById(`outName${i}`).textContent = lab.classes[i];
       }
+      resetLab();
     }
 
-    function addSample(label) {
+    function updateCounts() {
+      const c = [0, 0, 0];
+      dataset.forEach(d => c[d.y]++);
+      c.forEach((n, i) => document.getElementById(`cnt${i}`).textContent = `${n} samples`);
+      document.getElementById('oledSub').textContent = `${dataset.length} samples ready • Press TRAIN NPU`;
+    }
+
+    function teachCurrent(cls) {
       if (!hasInk) return;
-      dataset.push({ x: extractCenteredGrid(), y: label });
-      updateCounters();
+      dataset.push({ x: getNormalizedGrid(), y: cls });
+      updateCounts();
       clearPad();
     }
 
-    function loadSmartStarter() {
-      // Generates 8 varied examples per class (24 total) with hand-like wobble & aspect ratios
-      for (let k = 0; k < 8; k++) {
-        const rx = 44 + (Math.random() - 0.5) * 14;
-        const ry = 44 + (Math.random() - 0.5) * 14;
-
-        // Circle / Oval
-        clearPad();
-        dctx.beginPath();
-        dctx.ellipse(80, 80, rx, ry, (Math.random() - 0.5) * 0.4, 0, Math.PI * 2);
-        dctx.stroke();
-        dataset.push({ x: extractCenteredGrid(), y: 0 });
-
-        // Triangle
-        clearPad();
-        dctx.beginPath();
-        dctx.moveTo(80 + (Math.random() - 0.5) * 18, 28);
-        dctx.lineTo(132 + (Math.random() - 0.5) * 12, 130);
-        dctx.lineTo(28 + (Math.random() - 0.5) * 12, 130);
+    function drawSampleShape(cls, jitter = 1) {
+      clearPad();
+      dctx.beginPath();
+      const j = () => (Math.random() - 0.5) * 14 * jitter;
+      if (cls === 0) {
+        if (activeLab === 1) {
+          // Bottle / Cylinder
+          dctx.strokeRect(52 + j() * 0.3, 38, 40, 82);
+          dctx.strokeRect(62 + j() * 0.3, 22, 20, 16);
+        } else {
+          dctx.ellipse(72, 72, 42 + j() * 0.6, 42 + j() * 0.6, 0, 0, Math.PI * 2);
+          dctx.stroke();
+        }
+      } else if (cls === 1) {
+        // Triangle / Cone
+        dctx.moveTo(72 + j(), 24);
+        dctx.lineTo(122 + j() * 0.6, 120);
+        dctx.lineTo(22 + j() * 0.6, 120);
         dctx.closePath();
         dctx.stroke();
-        dataset.push({ x: extractCenteredGrid(), y: 1 });
+      } else {
+        // Square / Box
+        const w = 80 + j();
+        const h = 80 + j();
+        dctx.strokeRect(72 - w / 2, 72 - h / 2, w, h);
+      }
+      hasInk = true;
+    }
 
-        // Square / Rectangle
-        clearPad();
-        const w = 86 + (Math.random() - 0.5) * 20;
-        const h = 86 + (Math.random() - 0.5) * 20;
-        dctx.strokeRect(80 - w / 2, 80 - h / 2, w, h);
-        dataset.push({ x: extractCenteredGrid(), y: 2 });
+    function seedLabData() {
+      for (let k = 0; k < 8; k++) {
+        for (let cls = 0; cls < 3; cls++) {
+          drawSampleShape(cls, 1);
+          dataset.push({ x: getNormalizedGrid(), y: cls });
+        }
       }
       clearPad();
-      updateCounters();
+      updateCounts();
     }
 
-    // --- Neural Network Engine ---
-    function initNet(inSize, hidSize, outSize) {
-      const w = () => (Math.random() - 0.5) * 0.35;
-      return {
-        inSize, hidSize, outSize,
-        w1: Array.from({ length: hidSize }, () => Array.from({ length: inSize }, w)),
-        b1: Array(hidSize).fill(0),
-        w2: Array.from({ length: outSize }, () => Array.from({ length: hidSize }, w)),
-        b2: Array(outSize).fill(0)
-      };
-    }
-
-    function softmax(arr) {
-      const m = Math.max(...arr);
-      const ex = arr.map(v => Math.exp(v - m));
-      const s = ex.reduce((a, b) => a + b, 0);
-      return ex.map(v => v / s);
-    }
-
+    // --- Neural Net ---
     function forward(net, x) {
       const h = net.b1.map((b, i) => {
         let s = b;
-        for (let j = 0; j < net.inSize; j++) s += net.w1[i][j] * x[j];
+        for (let j = 0; j < 100; j++) s += net.w1[i][j] * x[j];
         return Math.max(0, s);
       });
       const out = net.b2.map((b, i) => {
         let s = b;
-        for (let j = 0; j < net.hidSize; j++) s += net.w2[i][j] * h[j];
+        for (let j = 0; j < net.hid; j++) s += net.w2[i][j] * h[j];
         return s;
       });
-      return { h, probs: softmax(out) };
+      const m = Math.max(...out);
+      const ex = out.map(v => Math.exp(v - m));
+      const sum = ex.reduce((a, b) => a + b, 0);
+      return { h, probs: ex.map(v => v / sum) };
     }
 
-    function trainModel() {
-      if (dataset.length < 6) loadSmartStarter();
-      const hid = parseInt(document.getElementById('neurons').value, 10);
-      const epochs = parseInt(document.getElementById('epochs').value, 10);
-      const lr = 0.22;
+    function trainNPU(onDone) {
+      if (dataset.length < 6) seedLabData();
+      const hid = parseInt(document.getElementById('inpN').value, 10);
+      const epochs = parseInt(document.getElementById('inpE').value, 10);
+      const lr = 0.24;
+      const r = () => (Math.random() - 0.5) * 0.35;
 
-      const net = initNet(100, hid, 3);
-      const lossHist = [];
-      const accHist = [];
+      const net = {
+        hid,
+        w1: Array.from({ length: hid }, () => Array.from({ length: 100 }, r)),
+        b1: Array(hid).fill(0),
+        w2: Array.from({ length: 3 }, () => Array.from({ length: hid }, r)),
+        b2: Array(3).fill(0)
+      };
+
       const btn = document.getElementById('trainBtn');
+      const led = document.getElementById('trnLed');
       btn.disabled = true;
-      btn.textContent = '⏳ Training Neural Core...';
+      led.classList.add('active');
+      document.getElementById('oledVerdict').textContent = 'TRAINING NPU...';
 
       let ep = 0;
-      const loop = setInterval(() => {
-        let loss = 0, correct = 0;
-        const batch = [...dataset].sort(() => Math.random() - 0.5);
-
-        for (const s of batch) {
+      const timer = setInterval(() => {
+        let loss = 0, ok = 0;
+        const shuffled = [...dataset].sort(() => Math.random() - 0.5);
+        for (const s of shuffled) {
           const { h, probs } = forward(net, s.x);
-          const target = [0, 0, 0];
-          target[s.y] = 1;
+          const t = [0, 0, 0]; t[s.y] = 1;
           loss += -Math.log(Math.max(probs[s.y], 1e-7));
-          if (probs.indexOf(Math.max(...probs)) === s.y) correct++;
+          if (probs.indexOf(Math.max(...probs)) === s.y) ok++;
 
-          const dOut = probs.map((p, i) => p - target[i]);
-          const dHid = Array(hid).fill(0);
-
+          const dO = probs.map((p, i) => p - t[i]);
+          const dH = Array(hid).fill(0);
           for (let i = 0; i < 3; i++) {
             for (let j = 0; j < hid; j++) {
-              dHid[j] += dOut[i] * net.w2[i][j];
-              net.w2[i][j] -= lr * dOut[i] * h[j];
+              dH[j] += dO[i] * net.w2[i][j];
+              net.w2[i][j] -= lr * dO[i] * h[j];
             }
-            net.b2[i] -= lr * dOut[i];
+            net.b2[i] -= lr * dO[i];
           }
           for (let j = 0; j < hid; j++) {
             if (h[j] <= 0) continue;
-            for (let k = 0; k < 100; k++) net.w1[j][k] -= lr * dHid[j] * s.x[k];
-            net.b1[j] -= lr * dHid[j];
+            for (let k = 0; k < 100; k++) net.w1[j][k] -= lr * dH[j] * s.x[k];
+            net.b1[j] -= lr * dH[j];
           }
         }
 
-        const acc = Math.round((correct / dataset.length) * 100);
-        const avgLoss = loss / dataset.length;
-        lastAcc = acc;
-        lossHist.push(avgLoss);
-        accHist.push(acc);
-
-        document.getElementById('kpiAcc').textContent = acc + '%';
-        document.getElementById('kpiLoss').textContent = avgLoss.toFixed(3);
-        drawTrainingChart(accHist, lossHist);
-        drawNeuralMap(Array(8).fill(0.5), Array(Math.min(hid, 8)).fill(0.7), [0.3, 0.3, 0.3]);
+        lastAcc = Math.round((ok / dataset.length) * 100);
+        document.getElementById('oledAcc').textContent = `ACC: ${lastAcc}%`;
+        document.getElementById('lossTag').textContent = `LOSS: ${(loss / dataset.length).toFixed(3)}`;
+        drawNet(Array(8).fill(0.5), Array(8).fill(0.6), [0.3, 0.3, 0.3]);
 
         ep++;
         if (ep >= epochs) {
-          clearInterval(loop);
+          clearInterval(timer);
           model = net;
           btn.disabled = false;
-          btn.textContent = '⚡ Train Blue AI Box';
-          document.getElementById('step2Box').classList.add('done');
-          document.getElementById('step3Box').classList.add('active');
-          document.getElementById('verdictText').textContent = 'Ready — Draw a Shape!';
-          if (hasInk) runInference(extractCenteredGrid());
+          led.classList.remove('active');
+          document.getElementById('oledVerdict').textContent = 'MODEL ACTIVE ✓';
+          document.getElementById('oledSub').textContent = 'Draw on Camera Pad to test live!';
+          if (hasInk) predict(getNormalizedGrid());
+          if (onDone) onDone();
         }
-      }, 18);
+      }, 14);
     }
 
-    function runInference(vec) {
+    function predict(vec) {
       if (!model) return;
       const { h, probs } = forward(model, vec);
-      const best = probs.indexOf(Math.max(...probs));
-      const conf = Math.round(probs[best] * 100);
-
-      document.getElementById('verdictText').textContent = labels[best];
-      document.getElementById('verdictConf').textContent = conf + '%';
-      document.getElementById('step3Box').classList.add('done');
+      const win = probs.indexOf(Math.max(...probs));
+      const conf = Math.round(probs[win] * 100);
+      document.getElementById('oledVerdict').textContent = `${LABS[activeLab].short[win]} (${conf}%)`;
 
       probs.forEach((p, i) => {
         const pct = Math.round(p * 100);
-        document.getElementById(`p-${i}`).textContent = pct + '%';
-        const bar = document.getElementById(`b-${i}`);
-        bar.style.width = pct + '%';
-        bar.classList.toggle('top', i === best);
+        document.getElementById(`pct${i}`).textContent = pct + '%';
+        const b = document.getElementById(`bar${i}`);
+        b.style.width = pct + '%';
+        b.classList.toggle('win', i === win);
       });
-
-      drawNeuralMap(vec.slice(0, 8), h.slice(0, 8), probs);
+      drawNet(vec.slice(0, 8), h.slice(0, 8), probs);
     }
 
-    function drawTrainingChart(accHist, lossHist) {
-      const w = chartCanvas.width, h = chartCanvas.height;
-      cctx.clearRect(0, 0, w, h);
-      if (accHist.length < 2) return;
-
-      cctx.strokeStyle = '#10b981';
-      cctx.lineWidth = 2.2;
-      cctx.beginPath();
-      accHist.forEach((a, i) => {
-        const x = 10 + (i / (accHist.length - 1)) * (w - 20);
-        const y = h - 10 - (a / 100) * (h - 20);
-        i === 0 ? cctx.moveTo(x, y) : cctx.lineTo(x, y);
-      });
-      cctx.stroke();
-
-      cctx.strokeStyle = '#f59e0b';
-      cctx.lineWidth = 1.8;
-      cctx.beginPath();
-      lossHist.forEach((l, i) => {
-        const x = 10 + (i / (lossHist.length - 1)) * (w - 20);
-        const y = h - 10 - (Math.min(l, 1.4) / 1.4) * (h - 20);
-        i === 0 ? cctx.moveTo(x, y) : cctx.lineTo(x, y);
-      });
-      cctx.stroke();
-    }
-
-    function drawNeuralMap(inNodes, hidNodes, outNodes) {
+    function drawNet(inA, hidA, outA) {
       const w = netCanvas.width, h = netCanvas.height;
       nctx.clearRect(0, 0, w, h);
-      const cols = [45, w / 2, w - 45];
-      const layers = [inNodes, hidNodes, outNodes];
+      const cols = [40, w / 2, w - 40];
+      const layers = [inA, hidA, outA];
+      const pts = layers.map((arr, idx) =>
+        arr.map((_, i) => ({ x: cols[idx], y: ((i + 1) / (arr.length + 1)) * h }))
+      );
 
-      const getCoordsLayer = (count, colX) =>
-        Array.from({ length: count }, (_, i) => ({
-          x: colX,
-          y: ((i + 1) / (count + 1)) * h
-        }));
-
-      const pts = layers.map((arr, idx) => getCoordsLayer(arr.length, cols[idx]));
-
-      for (let l = 0; l < pts.length - 1; l++) {
+      for (let l = 0; l < 2; l++) {
         for (let i = 0; i < pts[l].length; i++) {
           for (let j = 0; j < pts[l + 1].length; j++) {
-            const strength = Math.min(1, (layers[l][i] || 0.2) * (layers[l + 1][j] || 0.2));
-            nctx.strokeStyle = `rgba(56, 189, 248, ${0.08 + strength * 0.45})`;
+            const s = Math.min(1, (layers[l][i] || 0.2) * (layers[l + 1][j] || 0.2));
+            nctx.strokeStyle = `rgba(56, 189, 248, ${0.1 + s * 0.5})`;
             nctx.beginPath();
             nctx.moveTo(pts[l][i].x, pts[l][i].y);
             nctx.lineTo(pts[l + 1][j].x, pts[l + 1][j].y);
@@ -1058,61 +940,66 @@
         }
       }
 
-      pts.forEach((layerPts, lIdx) => {
-        layerPts.forEach((p, i) => {
-          const act = Math.min(1, layers[lIdx][i] || 0.2);
-          nctx.fillStyle = lIdx === 2 && act > 0.5 ? '#10b981' : `rgba(56, 189, 248, ${0.35 + act * 0.65})`;
-          nctx.beginPath();
-          nctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-          nctx.fill();
-        });
+      pts.forEach((lp, li) => lp.forEach((p, i) => {
+        const a = Math.min(1, layers[li][i] || 0.2);
+        nctx.fillStyle = li === 2 && a > 0.5 ? '#10b981' : `rgba(56, 189, 248, ${0.35 + a * 0.65})`;
+        nctx.beginPath(); nctx.arc(p.x, p.y, 4, 0, Math.PI * 2); nctx.fill();
+      }));
+    }
+
+    function runAutoDemo() {
+      resetLab();
+      trainNPU(() => {
+        const testCls = Math.floor(Math.random() * 3);
+        drawSampleShape(testCls, 0.7);
+        const v = getNormalizedGrid();
+        renderMatrix(v);
+        predict(v);
       });
     }
 
-    function exportCertificate() {
-      const name = document.getElementById('teamName').value.trim() || 'Student AI Team';
-      const c = document.createElement('canvas');
-      c.width = 640; c.height = 320;
-      const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 640, 320);
-      grad.addColorStop(0, '#071124'); grad.addColorStop(1, '#1d4ed8');
-      g.fillStyle = grad; g.fillRect(0, 0, 640, 320);
-      g.strokeStyle = '#38bdf8'; g.lineWidth = 4; g.strokeRect(14, 14, 612, 292);
-      g.fillStyle = '#38bdf8'; g.font = 'bold 15px sans-serif';
-      g.fillText('BLUE AI BOX • CERTIFIED CLASSROOM MODEL', 36, 54);
-      g.fillStyle = '#ffffff'; g.font = 'bold 28px sans-serif';
-      g.fillText(name, 36, 106);
-      g.fillStyle = '#cbd5e1'; g.font = '18px sans-serif';
-      g.fillText(`Model Score: ${lastAcc}% | Examples Trained: ${dataset.length}`, 36, 162);
-      g.fillText(`Sensor: 10×10 Normalized Edge Vision`, 36, 196);
-      g.fillStyle = '#34d399'; g.font = 'bold 15px monospace';
-      g.fillText('VERIFIED ON BLUE AI BOX SIMULATOR', 36, 268);
-
-      const a = document.createElement('a');
-      a.download = 'blue-ai-box-certificate.png';
-      a.href = c.toDataURL();
-      a.click();
-    }
-
-    function resetAll() {
+    function resetLab() {
       dataset = [];
       model = null;
       lastAcc = 0;
       clearPad();
-      updateCounters();
-      document.getElementById('kpiAcc').textContent = '0%';
-      document.getElementById('kpiLoss').textContent = '1.10';
-      document.getElementById('verdictText').textContent = 'Waiting for Drawing...';
-      document.getElementById('verdictConf').textContent = '--%';
-      ['step1Box', 'step2Box', 'step3Box'].forEach(id => document.getElementById(id).classList.remove('done', 'active'));
-      document.getElementById('step1Box').classList.add('active');
-      cctx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+      seedLabData();
+      document.getElementById('oledAcc').textContent = 'ACC: --%';
+      document.getElementById('oledVerdict').textContent = 'READY TO TRAIN';
+      document.getElementById('lossTag').textContent = 'LOSS: 1.10';
+      [0, 1, 2].forEach(i => {
+        document.getElementById(`pct${i}`).textContent = '33%';
+        const b = document.getElementById(`bar${i}`);
+        b.style.width = '33%'; b.classList.remove('win');
+      });
+      drawNet(Array(8).fill(0.3), Array(8).fill(0.3), [0.3, 0.3, 0.3]);
     }
 
-    // Boot cleanly
-    renderGridPreview(Array(100).fill(0));
-    loadSmartStarter();
-    drawNeuralMap(Array(8).fill(0.3), Array(8).fill(0.3), [0.3, 0.3, 0.3]);
+    function exportCard() {
+      const name = document.getElementById('studentInput').value.trim() || 'Blue AI Student';
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 300;
+      const g = c.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 640, 300);
+      gr.addColorStop(0, '#071124'); gr.addColorStop(1, '#1d4ed8');
+      g.fillStyle = gr; g.fillRect(0, 0, 640, 300);
+      g.strokeStyle = '#38bdf8'; g.lineWidth = 4; g.strokeRect(12, 12, 616, 276);
+      g.fillStyle = '#38bdf8'; g.font = 'bold 15px sans-serif';
+      g.fillText('BLUE AI BOX • CERTIFIED EDGE MODEL', 34, 52);
+      g.fillStyle = '#fff'; g.font = 'bold 28px sans-serif';
+      g.fillText(name, 34, 102);
+      g.fillStyle = '#cbd5e1'; g.font = '18px sans-serif';
+      g.fillText(`Module: ${LABS[activeLab].name} | Accuracy: ${lastAcc}%`, 34, 154);
+      g.fillStyle = '#34d399'; g.font = 'bold 15px monospace';
+      g.fillText('VERIFIED ON BLUE AI BOX HARDWARE SIMULATOR', 34, 248);
+
+      const a = document.createElement('a');
+      a.download = 'blue-ai-box-card.png';
+      a.href = c.toDataURL();
+      a.click();
+    }
+
+    resetLab();
   </script>
 </body>
 </html>
